@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://ladflooring.com/index.html">
 <meta property="og:image" content="https://ladflooring.com/assets/img/living-piso-natural.jpeg">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261130">
 </head>
 <body data-page="home">
 
@@ -122,7 +122,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js"></script>
+<script src="js/products.js?v=20261130"></script>
 <script src="js/cart.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/common.js"></script>
@@ -152,24 +152,7 @@
     const wrap = document.getElementById('homeProducts');
     const featuredIds = ['spray-mop-9qfj', 'mopa-microfibra-repuesto-original-bona-57tt', 'wood-floor-cartucho-cleaner-madera-850ml-29vv', 'stone-tile-cartucho-cleaner-vinilico-1l-9bfe'];
     const products = (await Promise.all(featuredIds.map(id => ladGetProductById(id)))).filter(Boolean);
-    products.forEach(p => {
-      wrap.innerHTML += `
-        <div class="card">
-          <a href="producto.html?id=${p.id}"><div class="card-img ph ${ladImgClass(p.img)}" style="${ladImgBg(p.img)}"></div></a>
-          <div class="card-body">
-            ${p.usageTier ? `<span class="badge badge-outline">${LAD_TIER_LABELS[p.usageTier] || p.usageTier}</span>` : ''}
-            <h3 style="margin-top:8px;color:var(--navy);"><a href="producto.html?id=${p.id}">${p.name}</a></h3>
-          </div>
-          <div class="card-footer">
-            ${ladIsConsultOnly(p)
-              ? `<span class="price-consult">Precio a consultar</span>${ladConsultButtonHTML(p)}`
-              : `<span class="price">${ladFormatPrice(p.price)}</span>
-            ${p.stock > 0
-              ? `<button class="btn btn-primary btn-sm" onclick="ladAddToCart('${p.id}')">Agregar</button>`
-              : `<button class="btn btn-primary btn-sm" disabled>No disponible</button>`}`}
-          </div>
-        </div>`;
-    });
+    wrap.innerHTML = products.map(ladProductCardHTML).join('');
   });
 </script>
 </body>

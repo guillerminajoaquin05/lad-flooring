@@ -11,7 +11,7 @@
 <meta property="og:type" content="product">
 <meta property="og:image" id="ogImage" content="https://ladflooring.com/assets/img/living-piso-natural.jpeg">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261130">
 </head>
 <body data-page="tienda">
 
@@ -49,7 +49,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js"></script>
+<script src="js/products.js?v=20261130"></script>
 <script src="js/cart.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/common.js"></script>
@@ -168,22 +168,8 @@
   document.getElementById('relatedGrid').innerHTML = allProducts
     .filter(p => p.id !== product.id)
     .slice(0, 4)
-    .map(p => `
-      <div class="card">
-        <a href="producto.html?id=${p.id}"><div class="card-img ph ${ladImgClass(p.img)}" style="${ladImgBg(p.img)}"></div></a>
-        <div class="card-body">
-          <h3><a href="producto.html?id=${p.id}">${p.name}</a></h3>
-        </div>
-        <div class="card-footer">
-          ${ladIsConsultOnly(p)
-            ? `<span class="price-consult">Precio a consultar</span>${ladConsultButtonHTML(p)}`
-            : `<span class="price">${ladFormatPrice(p.price)}</span>
-          ${p.stock > 0
-            ? `<button class="btn btn-primary btn-sm" onclick="ladAddToCart('${p.id}')">Agregar</button>`
-            : `<button class="btn btn-primary btn-sm" disabled>No disponible</button>`}`}
-        </div>
-      </div>
-    `).join('');
+    .map(ladProductCardHTML)
+    .join('');
 })();
 </script>
 </body>

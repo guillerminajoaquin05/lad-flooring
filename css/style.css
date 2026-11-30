@@ -491,6 +491,52 @@ img { max-width: 100%; display: block; }
 .card-body p { font-size: 0.92rem; flex: 1; }
 .card-footer { padding: 0 var(--space-3) var(--space-3); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
+/* ---------- Tarjeta de producto "Vitrina" (ladProductCardHTML en js/products.js) ---------- */
+.pcard {
+  position: relative; display: flex; flex-direction: column;
+  background: var(--white); border-radius: 22px; padding: 10px;
+  box-shadow: 0 1px 0 rgba(29,58,71,0.04), 0 12px 30px rgba(29,58,71,0.07);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.pcard:hover { transform: translateY(-5px); box-shadow: 0 22px 44px rgba(29,58,71,0.14); }
+.pcard-tile {
+  position: relative; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(160deg, #F6F1E7 0%, #EEE6D6 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+/* La foto entera; el blanco de fondo de las fotos se funde con el fondo cálido */
+.pcard-tile img { max-width: 78%; max-height: 82%; object-fit: contain; mix-blend-mode: multiply; transition: transform 0.5s ease; }
+.pcard:hover .pcard-tile img { transform: scale(1.06); }
+.pcard-ph { position: absolute; inset: 0; }
+.pcard-tag {
+  position: absolute; top: 12px; left: 12px; z-index: 1;
+  background: rgba(255,255,255,0.85); backdrop-filter: blur(4px);
+  color: var(--navy); font-size: 0.7rem; letter-spacing: 0.6px; padding: 5px 10px; border-radius: var(--radius-full);
+}
+.pcard-info { padding: 16px 8px 8px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.pcard-info h3 { font-size: 1.05rem; line-height: 1.35; font-weight: 400; flex: 1; margin: 0; }
+.pcard-info h3 a { color: var(--navy); }
+.pcard-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pcard-add {
+  flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--navy); color: var(--cream);
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+.pcard-add:hover { background: var(--gold); transform: scale(1.08); }
+.pcard-add.is-added { background: #3d8a5c; }
+.pcard-na { font-size: 0.8rem; color: #A94442; }
+@media (max-width: 600px) {
+  .pcard { padding: 7px; border-radius: 18px; }
+  .pcard-tile { border-radius: 13px; }
+  .pcard-tag { top: 8px; left: 8px; font-size: 0.62rem; padding: 4px 8px; }
+  .pcard-info { padding: 12px 5px 5px; gap: 8px; }
+  .pcard-info h3 { font-size: 0.92rem; }
+  .pcard-info .price { font-size: 1rem; }
+  .pcard-add { width: 38px; height: 38px; }
+  .pcard-row .btn { width: 100%; justify-content: center; }
+}
+
 /* ---------- Lightbox (galería de proyecto en "burbuja") ---------- */
 .lightbox-overlay {
   position: fixed; inset: 0; z-index: 300;

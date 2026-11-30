@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://ladflooring.com/tienda.html">
 <meta property="og:image" content="https://ladflooring.com/assets/img/living-piso-natural.jpeg">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261130">
 <style>
   .sort-wrap { position: relative; flex-shrink: 0; }
   .sort-btn {
@@ -44,12 +44,6 @@
     .shop-toolbar .tag-filters::-webkit-scrollbar { display: none; }
     .shop-toolbar .tag-filters button { white-space: nowrap; padding: 8px 12px; }
     #productGrid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    #productGrid .card-img { height: 150px; }
-    #productGrid .card-body { padding: 12px 12px 8px; }
-    #productGrid .card-body h3 { font-size: 0.95rem; line-height: 1.3; }
-    #productGrid .card-footer { flex-direction: column; align-items: stretch; padding: 0 12px 12px; gap: 8px; }
-    #productGrid .price { font-size: 1.05rem; }
-    #productGrid .card-footer .btn { width: 100%; justify-content: center; }
   }
 </style>
 </head>
@@ -92,7 +86,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js"></script>
+<script src="js/products.js?v=20261130"></script>
 <script src="js/cart.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/common.js"></script>
@@ -116,27 +110,7 @@
       grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#8199a3;">No hay productos en esta categoría por el momento.</p>';
       return;
     }
-    grid.innerHTML = products.map(p => `
-      <div class="card">
-        <a href="producto.html?id=${p.id}"><div class="card-img ph ${ladImgClass(p.img)}" style="${ladImgBg(p.img)}"></div></a>
-        <div class="card-body">
-          ${p.usageTier ? `<span class="badge badge-outline">${LAD_TIER_LABELS[p.usageTier] || p.usageTier}</span>` : ''}
-          <h3 style="margin-top:8px;"><a href="producto.html?id=${p.id}">${p.name}</a></h3>
-        </div>
-        <div class="card-footer">
-          ${ladIsConsultOnly(p) ? `
-          <span class="price-consult">Precio a consultar</span>
-          ${ladConsultButtonHTML(p)}` : `
-          <span>
-            ${p.oldPrice ? `<span class="price-old">${ladFormatPrice(p.oldPrice)}</span>` : ''}
-            <span class="price">${ladFormatPrice(p.price)}</span>
-          </span>
-          ${p.stock > 0
-            ? `<button class="btn btn-primary btn-sm" onclick="ladAddToCart('${p.id}'); this.textContent='Agregado ✓'; setTimeout(()=>this.textContent='Agregar',1200);">Agregar</button>`
-            : `<button class="btn btn-primary btn-sm" disabled>No disponible</button>`}`}
-        </div>
-      </div>
-    `).join('');
+    grid.innerHTML = products.map(ladProductCardHTML).join('');
   }
 
   document.querySelectorAll('#tagFilters button').forEach(btn => {

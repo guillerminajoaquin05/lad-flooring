@@ -79,3 +79,44 @@ async function ladGetProductImages(productId) {
   if (error) { console.error('[Lad Flooring] Error cargando galería del producto:', error.message); return []; }
   return data;
 }
+
+/* Tarjeta de producto ("Vitrina"): la foto entera sobre un fondo cálido, etiqueta de línea,
+   nombre, precio y botón redondo para agregar al carrito. La usan la tienda, los destacados
+   del inicio y "Productos relacionados". */
+const LAD_LINE_LABELS = { bona: 'Línea Bona', flotantes: 'Pisos flotantes' };
+const LAD_CART_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L20.5 8H6.2"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>';
+const LAD_CHECK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function ladProductCardHTML(p) {
+  const url = `producto.html?id=${encodeURIComponent(p.id)}`;
+  const tier = p.usageTier && typeof LAD_TIER_LABELS !== 'undefined' ? LAD_TIER_LABELS[p.usageTier] || p.usageTier : '';
+  const tag = [LAD_LINE_LABELS[p.line], tier].filter(Boolean).join(' · ');
+  const alt = String(p.name || '').replace(/"/g, '&quot;');
+  const media = ladIsImageUrl(p.img)
+    ? `<img src="${p.img}" alt="${alt}" loading="lazy">`
+    : `<div class="pcard-ph ph ${p.img || 'ph-1'}"></div>`;
+  let action;
+  if (ladIsConsultOnly(p)) {
+    action = `<span class="price-consult">Precio a consultar</span>${ladConsultButtonHTML(p)}`;
+  } else {
+    const price = `<span>${p.oldPrice ? `<span class="price-old">${ladFormatPrice(p.oldPrice)}</span>` : ''}<span class="price">${ladFormatPrice(p.price)}</span></span>`;
+    action = price + (p.stock > 0
+      ? `<button type="button" class="pcard-add" aria-label="Agregar ${alt} al carrito" title="Agregar al carrito" onclick="ladAddToCart('${p.id}'); ladCardAdded(this);">${LAD_CART_ICON}</button>`
+      : `<span class="pcard-na">No disponible</span>`);
+  }
+  return `
+    <div class="pcard">
+      <a href="${url}" class="pcard-tile">${tag ? `<span class="pcard-tag">${tag}</span>` : ''}${media}</a>
+      <div class="pcard-info">
+        <h3><a href="${url}">${p.name}</a></h3>
+        <div class="pcard-row">${action}</div>
+      </div>
+    </div>`;
+}
+
+function ladCardAdded(btn) {
+  btn.classList.add('is-added');
+  btn.innerHTML = LAD_CHECK_ICON;
+  clearTimeout(btn._ladTimer);
+  btn._ladTimer = setTimeout(() => { btn.classList.remove('is-added'); btn.innerHTML = LAD_CART_ICON; }, 1300);
+}
