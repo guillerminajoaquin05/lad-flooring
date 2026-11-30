@@ -165,7 +165,8 @@ Deno.serve(async (req) => {
           })),
           // El envío se cobra como un ítem más, así Mercado Pago le cobra al
           // comprador productos + envío juntos (coincide con el "total" del pedido).
-          { title: shipping.label, quantity: 1, unit_price: shippingCost, currency_id: 'ARS' },
+          // Si el envío a esa zona es gratis no se agrega: Mercado Pago no acepta ítems de $0.
+          ...(shippingCost > 0 ? [{ title: shipping.label, quantity: 1, unit_price: shippingCost, currency_id: 'ARS' }] : []),
         ],
         payer: { name: shippingInfo.nombre, email: shippingInfo.email },
         back_urls: {

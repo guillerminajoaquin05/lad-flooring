@@ -27,7 +27,9 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-/* Tarifa fija por zona: se usa mientras no esté conectado Andreani, o si no responde */
+/* Tarifa fija por zona: se usa mientras no esté conectado Andreani, o si no responde.
+   Los precios se editan en el admin (Configuración → Envíos → site_settings 'envios'.zonas);
+   estos son los de respaldo si todavía no se cargaron. */
 const SHIPPING_ZONES: Record<string, { label: string; price: number }> = {
   caba: { label: 'Envío CABA', price: 4500 },
   gba: { label: 'Envío GBA', price: 6800 },
@@ -98,15 +100,22 @@ Deno.serve(async (req) => {
 
     const zoneKey = PROVINCE_ZONES[provincia];
     if (!zoneKey) return json({ error: 'Provincia de envío inválida' }, 400);
-    const fixed = { source: 'fixed', price: SHIPPING_ZONES[zoneKey].price, label: SHIPPING_ZONES[zoneKey].label };
-
-    if (!ANDREANI_CLIENTE || !ANDREANI_CONTRATO) return json(fixed);
-    const destCp = normalizePostalCode(postalCode);
-    if (!destCp || !Array.isArray(items) || !items.length) return json(fixed);
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const { data: setting } = await supabase.from('site_settings').select('value').eq('key', 'envios').maybeSingle();
     const recargo = Math.max(0, Number(setting?.value?.recargo) || 0);
+    // Precio de la zona cargado en el admin; si no hay uno válido, el de respaldo de arriba
+    const savedZonePrice = setting?.value?.zonas?.[zoneKey];
+    const zonePrice = savedZonePrice === '' || savedZonePrice == null ? NaN : Number(savedZonePrice);
+    const fixed = {
+      source: 'fixed',
+      price: Number.isFinite(zonePrice) && zonePrice >= 0 ? Math.round(zonePrice) : SHIPPING_ZONES[zoneKey].price,
+      label: SHIPPING_ZONES[zoneKey].label,
+    };
+
+    if (!ANDREANI_CLIENTE || !ANDREANI_CONTRATO) return json(fixed);
+    const destCp = normalizePostalCode(postalCode);
+    if (!destCp || !Array.isArray(items) || !items.length) return json(fixed);
 
     // Peso, medidas y precio de cada producto (los que no tienen peso/medidas usan la caja por defecto)
     const ids = [...new Set(items.map((i: any) => i.id))];

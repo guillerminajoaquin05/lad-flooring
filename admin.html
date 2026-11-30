@@ -26,6 +26,38 @@
   .modal-box { background:var(--white); border-radius:var(--radius-lg); width:100%; max-width:560px; max-height:90vh; overflow-y:auto; padding:32px; position:relative; box-shadow: var(--shadow-float); }
   .modal-close { position:absolute; top:16px; right:18px; background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--navy); }
   .buyer-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); font-size:0.88rem; }
+
+  .ship-zones { display:flex; flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .ship-zone { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 16px; border-bottom:1px solid var(--border); background:var(--white); }
+  .ship-zone:last-child { border-bottom:none; }
+  .ship-zone strong { display:block; color:var(--navy); font-weight:normal; font-size:0.95rem; }
+  .ship-zone div > span { display:block; font-size:0.78rem; color:#8199a3; margin-top:2px; line-height:1.4; }
+  .ship-zone-price { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+  .ship-zone-price span { color:var(--navy); }
+  .ship-zone-price input { width:120px; padding:9px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); font:inherit; text-align:right; }
+  @media (max-width:560px) { .ship-zone { flex-direction:column; align-items:stretch; } .ship-zone-price input { width:100%; } }
+
+  /* ---------- Estética "Vitrina" (la de las tarjetas de la tienda) aplicada al panel ----------
+     Marco blanco con bordes bien redondeados y sombra suave; adentro, una "bandeja" cálida. */
+  .admin-table-wrap {
+    background:var(--white); border:none; border-radius:22px; padding:10px;
+    box-shadow:0 1px 0 rgba(29,58,71,0.04), 0 12px 30px rgba(29,58,71,0.07);
+  }
+  .admin-table { border-collapse:separate; border-spacing:0; border-radius:16px; overflow:hidden; }
+  .admin-table th { background:linear-gradient(160deg, #F6F1E7 0%, #EEE6D6 100%); border-bottom:none; font-size:0.78rem; letter-spacing:0.6px; text-transform:uppercase; }
+  .admin-table tbody tr { transition:background 0.2s ease; }
+  .admin-table tbody tr:hover td { background:#FBF8F2; }
+  .admin-table tbody tr:last-child td { border-bottom:none; }
+  .admin-thumb { border-radius:12px; background-color:#F2EBDD; }
+  .row-actions button { background:#F6F1E7; border-color:transparent; color:var(--navy); transition:background 0.2s ease, color 0.2s ease; }
+  .row-actions button:hover { background:var(--navy); border-color:var(--navy); color:var(--white); }
+  body[data-page="admin"] .form-card {
+    border:none; border-radius:22px;
+    box-shadow:0 1px 0 rgba(29,58,71,0.04), 0 12px 30px rgba(29,58,71,0.07);
+  }
+  .modal-box { border-radius:22px; }
+  .ship-zones { border:none; border-radius:16px; background:linear-gradient(160deg, #F6F1E7 0%, #EEE6D6 100%); padding:6px; gap:6px; }
+  .ship-zone { border-bottom:none; border-radius:12px; }
 </style>
 </head>
 <body data-page="admin">
@@ -223,10 +255,30 @@
       </form>
 
       <h3 style="margin-top:40px;">Envíos</h3>
-      <p style="font-size:0.88rem;color:#5C7784;max-width:640px;">Con la cuenta de Andreani conectada, el envío se cotiza en vivo según el código postal del cliente y el peso y medidas de los productos. Mientras tanto (o si Andreani no responde) se cobra la tarifa fija por zona: CABA $4.500, GBA $6.800, interior cercano $8.900 e interior lejano $13.500.</p>
+      <p style="font-size:0.88rem;color:#5C7784;max-width:640px;">El cliente elige su provincia y el sitio le cobra el precio de esa zona, sin que tengas que calcular nada en cada pedido. Cambiá los precios cuando quieras: se aplican al instante en el carrito, el checkout y Mercado Pago.</p>
       <form id="shippingForm" class="form-card" style="max-width:640px;margin:0;">
-        <div class="field" style="max-width:300px;"><label>Recargo por envío ($)</label><input type="number" id="shipSurcharge" min="0" placeholder="0"></div>
-        <p style="font-size:0.78rem;color:#8199a3;margin-top:-6px;">El recargo se suma a cada cotización en vivo (por ejemplo, para cubrir el embalaje). No se suma a la tarifa fija.</p>
+        <h4 class="mt-0">Precio del envío por zona</h4>
+        <div class="ship-zones">
+          <div class="ship-zone">
+            <div><strong>CABA</strong><span>Ciudad Autónoma de Buenos Aires</span></div>
+            <div class="ship-zone-price"><span>$</span><input type="number" id="shipZone_caba" min="0" step="1" placeholder="4500" required></div>
+          </div>
+          <div class="ship-zone">
+            <div><strong>Provincia de Buenos Aires</strong><span>GBA y el resto de la provincia</span></div>
+            <div class="ship-zone-price"><span>$</span><input type="number" id="shipZone_gba" min="0" step="1" placeholder="6800" required></div>
+          </div>
+          <div class="ship-zone">
+            <div><strong>Interior cercano</strong><span>Córdoba, Entre Ríos, La Pampa, Mendoza, San Juan, San Luis y Santa Fe</span></div>
+            <div class="ship-zone-price"><span>$</span><input type="number" id="shipZone_cercano" min="0" step="1" placeholder="8900" required></div>
+          </div>
+          <div class="ship-zone">
+            <div><strong>Interior lejano</strong><span>Catamarca, Chaco, Chubut, Corrientes, Formosa, Jujuy, La Rioja, Misiones, Neuquén, Río Negro, Salta, Santa Cruz, Santiago del Estero, Tierra del Fuego y Tucumán</span></div>
+            <div class="ship-zone-price"><span>$</span><input type="number" id="shipZone_lejano" min="0" step="1" placeholder="13500" required></div>
+          </div>
+        </div>
+        <p style="font-size:0.78rem;color:#8199a3;margin:8px 0 20px;">Poné 0 en una zona para que el envío ahí sea gratis.</p>
+        <div class="field" style="max-width:300px;"><label>Recargo sobre la cotización de Andreani ($)</label><input type="number" id="shipSurcharge" min="0" placeholder="0"></div>
+        <p style="font-size:0.78rem;color:#8199a3;margin-top:-6px;">Solo se usa si algún día se conecta la cotización en vivo de Andreani (por ejemplo, para cubrir el embalaje). No se suma a los precios por zona.</p>
         <div id="shippingMsg" style="font-size:0.85rem;margin-bottom:12px;"></div>
         <button type="submit" class="btn btn-primary">Guardar</button>
       </form>
@@ -1318,7 +1370,15 @@
     }
     shippingSettings = (data && data.value) || {};
     document.getElementById('shipSurcharge').value = shippingSettings.recargo || '';
+    const zonas = shippingSettings.zonas || {};
+    SHIP_ZONE_KEYS.forEach(k => {
+      const v = zonas[k] != null && zonas[k] !== '' ? zonas[k] : SHIP_ZONE_DEFAULTS[k];
+      document.getElementById('shipZone_' + k).value = v;
+    });
   }
+  /* Mismos precios de respaldo que la función quote-shipping, para precargar el formulario la primera vez */
+  const SHIP_ZONE_KEYS = ['caba', 'gba', 'cercano', 'lejano'];
+  const SHIP_ZONE_DEFAULTS = { caba: 4500, gba: 6800, cercano: 8900, lejano: 13500 };
 
   function fillShipTestProducts() {
     document.getElementById('shipTestProduct').innerHTML = adminProducts
@@ -1330,12 +1390,15 @@
     e.preventDefault();
     const msg = document.getElementById('shippingMsg');
     // Conserva lo demás guardado (ej: el CP de origen de Correo Argentino, para cuando se vuelva a sumar)
-    const value = { ...shippingSettings, recargo: Math.max(0, parseInt(document.getElementById('shipSurcharge').value) || 0) };
+    const zonas = {};
+    SHIP_ZONE_KEYS.forEach(k => { zonas[k] = Math.max(0, Math.round(Number(document.getElementById('shipZone_' + k).value) || 0)); });
+    const value = { ...shippingSettings, zonas, recargo: Math.max(0, parseInt(document.getElementById('shipSurcharge').value) || 0) };
     const btn = e.target.querySelector('button[type="submit"]');
     btn.disabled = true;
     const { error } = await ladSupabase.from('site_settings')
       .upsert({ key: 'envios', value, updated_at: new Date().toISOString() });
     btn.disabled = false;
+    if (!error) shippingSettings = value;
     msg.style.color = error ? '#A94442' : '#3d8a5c';
     msg.textContent = error ? 'No pudimos guardar: ' + error.message : '¡Guardado!';
   });
@@ -1362,7 +1425,7 @@
     out.style.color = 'var(--navy)';
     out.innerHTML = data.source !== 'fixed'
       ? `<strong>${ladFormatPrice(data.price)}</strong> · ${ladEscape(data.label)} <span style="color:#3d8a5c;">(cotizado en vivo con Andreani)</span>`
-      : `<strong>${ladFormatPrice(data.price)}</strong> · ${ladEscape(data.label)} <span style="color:#8A6417;">(tarifa fija: Andreani todavía no está conectado o no respondió)</span>`;
+      : `<strong>${ladFormatPrice(data.price)}</strong> · ${ladEscape(data.label)} <span style="color:#8A6417;">(precio por zona)</span>`;
   });
 
   // ---------- Configuración: optimizar fotos ya subidas ----------
