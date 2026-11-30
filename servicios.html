@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://ladflooring.com/servicios.html">
 <meta property="og:image" content="https://ladflooring.com/assets/img/living-piso-natural.jpeg">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css?v=20261117d">
+<link rel="stylesheet" href="css/style.css?v=20261130b">
 </head>
 <body data-page="servicios">
 
@@ -87,18 +87,22 @@
     const kids = childrenOf(s.id).length;
     const href = kids ? `servicios.html?padre=${encodeURIComponent(s.id)}` : `servicio.html?id=${s.id}`;
     return `
-      <div class="card">
-        <a href="${href}"><div class="card-img ph service-photo ${ladImgClass(s.img)}" style="${ladImgBg(s.img)}">${ladIsImageUrl(s.img) ? '' : `<span class="ph-tag">Foto: ${s.name.toLowerCase()}</span>`}</div></a>
-        <div class="card-body">
-          <div class="service-tags">${s.categories.map(c => `<span class="badge badge-outline badge-sm">${ladServiceCategoryLabel(c)}</span>`).join('')}</div>
-          <h3 style="margin-top:8px;"><a href="${href}">${s.name}</a></h3>
+      <div class="scard">
+        <a href="${href}" class="scard-tile">
+          <div class="scard-photo ph ${ladImgClass(s.img)}" style="${ladImgBg(s.img)}"></div>
+          ${s.categories.length ? `<div class="scard-tags">${s.categories.map(c => `<span>${ladServiceCategoryLabel(c)}</span>`).join('')}</div>` : ''}
+          ${kids ? `<span class="scard-count">${kids === 1 ? '1 opción' : kids + ' opciones'}</span>` : ''}
+        </a>
+        <div class="scard-info">
+          <h3><a href="${href}">${s.name}</a></h3>
           <p>${s.shortDescription}</p>
-        </div>
-        <div class="card-footer">
-          ${kids
-            ? `<a href="${href}" class="btn btn-primary btn-sm">Ver opciones (${kids})</a>`
-            : `<a href="${href}" class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--navy);">Ver más</a>
-               <a href="cotizacion.html?modulo=${modulo}" class="btn btn-primary btn-sm">Consultar</a>`}
+          <div class="scard-actions">
+            ${kids
+              ? `<a href="${href}" class="scard-more">Ver las opciones →</a>
+                 <a href="${href}" class="btn btn-primary btn-sm">Elegir</a>`
+              : `<a href="${href}" class="scard-more">Ver más →</a>
+                 <a href="cotizacion.html?modulo=${modulo}" class="btn btn-primary btn-sm">Consultar</a>`}
+          </div>
         </div>
       </div>`;
   }
