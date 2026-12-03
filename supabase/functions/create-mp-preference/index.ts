@@ -177,6 +177,8 @@ Deno.serve(async (req) => {
         auto_return: 'approved',
         external_reference: String(order.id),
         notification_url: `${SUPABASE_URL}/functions/v1/mp-webhook`,
+        // Lo que ve el comprador en el resumen de su tarjeta, para que reconozca el cobro
+        statement_descriptor: 'LADFLOORING',
       }),
     });
 
