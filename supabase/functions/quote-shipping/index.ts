@@ -2,21 +2,36 @@
 // Calcula el costo de envío de un carrito. Es la única fuente de verdad del envío: la usan el checkout
 // (para mostrarlo) y create-order / create-mp-preference (para cobrarlo).
 //
-// - Si está configurada la cuenta de Andreani, cotiza en vivo un envío a domicilio y le suma el recargo
-//   configurado en el admin.
-// - Si no, o si Andreani no responde, usa la tarifa fija por zona según la provincia.
+// Orden en que se intenta cotizar:
+//   1. Correo Argentino (API MiCorreo), si están cargadas sus credenciales: envío a domicilio en vivo
+//      según el código postal y el peso/medidas de los productos, más el recargo del admin.
+//   2. Andreani, si están cargados el número de cliente y de contrato (hoy no los tenemos).
+//   3. Si no hay ninguno, o no responden: el precio fijo de la zona, que se edita en el admin
+//      (Configuración → Envíos, guardado en site_settings 'envios'.zonas).
 //
-// Secretos (Supabase → Edge Functions → Secrets). El cotizador de Andreani es público: no hace falta clave de API.
-//   ANDREANI_CLIENTE, ANDREANI_CONTRATO   número de cliente y de contrato de la cuenta de Andreani
+// Secretos (Supabase → Edge Functions → Secrets):
+//   CORREO_API_USER, CORREO_API_PASSWORD  usuario y clave de la API (los da Correo, distintos para test y producción)
+//   CORREO_CUSTOMER_ID                    id de cliente de MiCorreo; si no se carga, se obtiene con
+//   CORREO_EMAIL, CORREO_PASSWORD         el email y la contraseña de la cuenta MiCorreo
+//   CORREO_ENV                            "test" para el ambiente de prueba; vacío = producción
+//   ANDREANI_CLIENTE, ANDREANI_CONTRATO   opcional: número de cliente y de contrato de Andreani
 //   ANDREANI_SUCURSAL                     opcional: sucursal de origen, si el contrato la pide
 //
-// Correo Argentino (API MiCorreo) estuvo integrado y se sacó a pedido mientras no lleguen sus credenciales.
-// Para volver a sumarlo como segunda opción, el código está en el historial de git (commit b2176b0).
+// El código postal de origen sale de site_settings 'envios'.origen_cp (1118, la sede de Lad).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
+
+const CORREO_API_USER = Deno.env.get('CORREO_API_USER') || '';
+const CORREO_API_PASSWORD = Deno.env.get('CORREO_API_PASSWORD') || '';
+const CORREO_EMAIL = Deno.env.get('CORREO_EMAIL') || '';
+const CORREO_PASSWORD = Deno.env.get('CORREO_PASSWORD') || '';
+const CORREO_BASE = Deno.env.get('CORREO_ENV') === 'test'
+  ? 'https://apitest.correoargentino.com.ar/micorreo/v1'
+  : 'https://api.correoargentino.com.ar/micorreo/v1';
+
 const ANDREANI_CLIENTE = Deno.env.get('ANDREANI_CLIENTE') || '';
 const ANDREANI_CONTRATO = Deno.env.get('ANDREANI_CONTRATO') || '';
 const ANDREANI_SUCURSAL = Deno.env.get('ANDREANI_SUCURSAL') || '';
@@ -27,14 +42,13 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-/* Tarifa fija por zona: se usa mientras no esté conectado Andreani, o si no responde.
-   Los precios se editan en el admin (Configuración → Envíos → site_settings 'envios'.zonas);
-   estos son los de respaldo si todavía no se cargaron. */
+/* Tarifa fija por zona: se usa si no se pudo cotizar en vivo.
+   Los precios se editan en el admin (site_settings 'envios'.zonas); estos son los de respaldo. */
 const SHIPPING_ZONES: Record<string, { label: string; price: number }> = {
-  caba: { label: 'Envío CABA', price: 4500 },
-  gba: { label: 'Envío GBA', price: 6800 },
-  cercano: { label: 'Envío Interior (zona cercana)', price: 8900 },
-  lejano: { label: 'Envío Interior (zona lejana)', price: 13500 },
+  caba: { label: 'Envío CABA', price: 16300 },
+  gba: { label: 'Envío GBA', price: 16300 },
+  cercano: { label: 'Envío Interior (zona cercana)', price: 24300 },
+  lejano: { label: 'Envío Interior (zona lejana)', price: 26200 },
 };
 const PROVINCE_ZONES: Record<string, string> = {
   'Ciudad Autónoma de Buenos Aires': 'caba',
@@ -47,13 +61,15 @@ const PROVINCE_ZONES: Record<string, string> = {
   'Tucumán': 'lejano',
 };
 
-// Producto sin peso/medidas cargados: lo tratamos como una caja de 1 kg de 10 x 10 x 10 cm
-const DEFAULT_PACKAGE = { weight: 1000, length: 10, width: 10, height: 10 };
-// Más que esto no se cotiza en vivo: se cobra la tarifa fija y el envío se coordina aparte
+// Producto sin peso/medidas cargados: lo tratamos como una botella de 1 L (1,2 kg, 26 x 10 x 10 cm)
+const DEFAULT_PACKAGE = { weight: 1200, length: 26, width: 10, height: 10 };
+// Límites de cotización (MiCorreo, manual de mayo 2026); más que esto se cobra la tarifa fija
 const MAX_WEIGHT_G = 50000;
 const MAX_SIDE_CM = 200;
+const MAX_SIDES_SUM_CM = 300;
 
 type Dim = { quantity: number; weight: number; height: number; width: number; length: number };
+type Quote = { source: string; price: number; label: string; deliveryTimeMin: number | null; deliveryTimeMax: number | null };
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -68,9 +84,102 @@ function normalizePostalCode(cp: unknown) {
   return m ? m[0] : null;
 }
 
-/* Cotizador de Andreani (GET /v1/tarifas): solo necesita el número de cliente y de contrato de la cuenta.
-   El origen sale del contrato. Volumen en cm³, peso en kilos y valor declarado en pesos. */
-async function andreaniHomeRate(destCp: string, dims: Dim[], declaredValue: number) {
+/* ---------- Correo Argentino (API MiCorreo) ---------- */
+
+// Token y customerId de MiCorreo, guardados en memoria mientras la función siga activa
+let cachedToken: { token: string; expiresAt: number } | null = null;
+let cachedCustomerId: string | null = Deno.env.get('CORREO_CUSTOMER_ID') || null;
+
+function correoReady() {
+  return !!(CORREO_API_USER && CORREO_API_PASSWORD && (cachedCustomerId || (CORREO_EMAIL && CORREO_PASSWORD)));
+}
+
+async function correoToken() {
+  if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) return cachedToken.token;
+  const res = await fetch(`${CORREO_BASE}/token`, {
+    method: 'POST',
+    headers: { Authorization: 'Basic ' + btoa(`${CORREO_API_USER}:${CORREO_API_PASSWORD}`) },
+  });
+  if (!res.ok) throw new Error(`Correo /token ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  // "expires": "2022-04-26 21:16:20" (hora de Argentina). Si no se puede leer, lo renovamos en 30 minutos.
+  const parsed = Date.parse(String(data.expires || '').replace(' ', 'T') + '-03:00');
+  cachedToken = { token: data.token, expiresAt: Number.isFinite(parsed) ? parsed : Date.now() + 30 * 60_000 };
+  return cachedToken.token;
+}
+
+async function correoCustomerId(token: string) {
+  if (cachedCustomerId) return cachedCustomerId;
+  const res = await fetch(`${CORREO_BASE}/users/validate`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: CORREO_EMAIL, password: CORREO_PASSWORD }),
+  });
+  if (!res.ok) throw new Error(`Correo /users/validate ${res.status}: ${await res.text()}`);
+  cachedCustomerId = (await res.json()).customerId;
+  return cachedCustomerId!;
+}
+
+async function postRates(path: string, token: string, body: unknown) {
+  const res = await fetch(`${CORREO_BASE}${path}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`Correo ${path} ${res.status}: ${await res.text()}`);
+  const rates = ((await res.json()).rates || []).filter((r: any) => r.deliveredType === 'D' && Number(r.price) > 0);
+  if (!rates.length) throw new Error(`Correo ${path} no devolvió tarifas a domicilio`);
+  // La más barata (normalmente "Correo Argentino Clasico")
+  return rates.sort((a: any, b: any) => Number(a.price) - Number(b.price))[0];
+}
+
+// Arma un solo paquete a mano: suma de pesos, el largo y el ancho del producto más grande y las alturas apiladas
+function stackByHand(dims: Dim[]) {
+  const pkg = { weight: 0, length: 0, width: 0, height: 0 };
+  for (const d of dims) {
+    pkg.weight += d.weight * d.quantity;
+    pkg.length = Math.max(pkg.length, d.length);
+    pkg.width = Math.max(pkg.width, d.width);
+    pkg.height += d.height * d.quantity;
+  }
+  return pkg;
+}
+
+async function correoQuote(originCp: string, destCp: string, dims: Dim[], recargo: number): Promise<Quote> {
+  const token = await correoToken();
+  const customerId = await correoCustomerId(token);
+  const base = { customerId, postalCodeOrigin: originCp, postalCodeDestination: destCp, deliveredType: 'D' };
+  let rate;
+  try {
+    // Correo apila los productos y cotiza el paquete resultante (/rates/packages, manual 2026)
+    rate = await postRates('/rates/packages', token, { ...base, dimensions: dims });
+  } catch (e) {
+    // Si esa opción no está habilitada para la cuenta, apilamos nosotros y usamos /rates
+    console.warn('No se pudo cotizar con /rates/packages, pruebo con /rates:', e);
+    const pkg = stackByHand(dims);
+    if (pkg.height > MAX_SIDE_CM || pkg.length + pkg.width + pkg.height > MAX_SIDES_SUM_CM) {
+      throw new Error('El paquete armado a mano supera las medidas máximas');
+    }
+    rate = await postRates('/rates', token, { ...base, dimensions: pkg });
+  }
+  const name = String(rate.productName || 'envío');
+  return {
+    source: 'correo',
+    price: Math.ceil(Number(rate.price) + recargo),
+    label: (/^correo argentino/i.test(name) ? name : `Correo Argentino — ${name}`) + ' a domicilio',
+    deliveryTimeMin: rate.deliveryTimeMin || null,
+    deliveryTimeMax: rate.deliveryTimeMax || null,
+  };
+}
+
+/* ---------- Andreani (GET /v1/tarifas) ---------- */
+
+function andreaniReady() {
+  return !!(ANDREANI_CLIENTE && ANDREANI_CONTRATO);
+}
+
+/* Solo necesita el número de cliente y de contrato. Volumen en cm³, peso en kilos y valor declarado en pesos. */
+async function andreaniQuote(destCp: string, dims: Dim[], declaredValue: number, recargo: number): Promise<Quote> {
   const volume = dims.reduce((s, d) => s + d.length * d.width * d.height * d.quantity, 0);
   const kilos = dims.reduce((s, d) => s + d.weight * d.quantity, 0) / 1000;
   const params = new URLSearchParams({
@@ -87,7 +196,13 @@ async function andreaniHomeRate(destCp: string, dims: Dim[], declaredValue: numb
   const data = await res.json();
   const price = parseFloat(data?.tarifaConIva?.total);
   if (!(price > 0)) throw new Error('Andreani no devolvió una tarifa');
-  return price;
+  return {
+    source: 'andreani',
+    price: Math.ceil(price + recargo),
+    label: 'Andreani — envío a domicilio',
+    deliveryTimeMin: null,
+    deliveryTimeMax: null,
+  };
 }
 
 Deno.serve(async (req) => {
@@ -113,7 +228,7 @@ Deno.serve(async (req) => {
       label: SHIPPING_ZONES[zoneKey].label,
     };
 
-    if (!ANDREANI_CLIENTE || !ANDREANI_CONTRATO) return json(fixed);
+    if (!correoReady() && !andreaniReady()) return json(fixed);
     const destCp = normalizePostalCode(postalCode);
     if (!destCp || !Array.isArray(items) || !items.length) return json(fixed);
 
@@ -134,23 +249,33 @@ Deno.serve(async (req) => {
         length: p.length_cm || DEFAULT_PACKAGE.length,
       };
     });
-    const declaredValue = items.reduce((s: number, i: any) => s + (Number(byId.get(i.id)?.price) || 0) * Math.max(1, parseInt(i.qty) || 1), 0);
+    // Demasiado pesado o algún producto más grande que lo que se cotiza: tarifa fija (se coordina aparte)
     const totalWeight = dims.reduce((s, d) => s + d.weight * d.quantity, 0);
     if (totalWeight > MAX_WEIGHT_G || dims.some((d) => Math.max(d.height, d.width, d.length) > MAX_SIDE_CM)) return json(fixed);
 
-    try {
-      const price = await andreaniHomeRate(destCp, dims, declaredValue);
-      return json({
-        source: 'andreani',
-        price: Math.ceil(price + recargo),
-        label: 'Andreani — envío a domicilio',
-        deliveryTimeMin: null,
-        deliveryTimeMax: null,
-      });
-    } catch (e) {
-      console.error('No se pudo cotizar con Andreani, uso tarifa fija:', e);
-      return json(fixed);
+    if (correoReady()) {
+      const originCp = normalizePostalCode(setting?.value?.origen_cp);
+      if (originCp) {
+        try {
+          return json(await correoQuote(originCp, destCp, dims, recargo));
+        } catch (e) {
+          console.error('No se pudo cotizar con Correo Argentino:', e);
+        }
+      } else {
+        console.error('Falta el código postal de origen (site_settings envios.origen_cp): no se cotiza con Correo');
+      }
     }
+
+    if (andreaniReady()) {
+      const declaredValue = items.reduce((s: number, i: any) => s + (Number(byId.get(i.id)?.price) || 0) * Math.max(1, parseInt(i.qty) || 1), 0);
+      try {
+        return json(await andreaniQuote(destCp, dims, declaredValue, recargo));
+      } catch (e) {
+        console.error('No se pudo cotizar con Andreani:', e);
+      }
+    }
+
+    return json(fixed);
   } catch (err) {
     console.error(err);
     return json({ error: err.message }, 500);

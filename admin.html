@@ -255,7 +255,7 @@
       </form>
 
       <h3 style="margin-top:40px;">Envíos</h3>
-      <p style="font-size:0.88rem;color:#5C7784;max-width:640px;">El cliente elige su provincia y el sitio le cobra el precio de esa zona, sin que tengas que calcular nada en cada pedido. Cambiá los precios cuando quieras: se aplican al instante en el carrito, el checkout y Mercado Pago.</p>
+      <p style="font-size:0.88rem;color:#5C7784;max-width:640px;">Con Correo Argentino conectado, el envío se cotiza en vivo en el checkout según el código postal del cliente y el peso y las medidas de los productos (cargalos en cada producto). Si Correo no responde, se cobra el precio de la zona. En el carrito, antes de poner el código postal, el cliente ve el precio de la zona como estimado. Nada de esto se calcula a mano en cada pedido.</p>
       <form id="shippingForm" class="form-card" style="max-width:640px;margin:0;">
         <h4 class="mt-0">Precio del envío por zona</h4>
         <div class="ship-zones">
@@ -277,8 +277,8 @@
           </div>
         </div>
         <p style="font-size:0.78rem;color:#8199a3;margin:8px 0 20px;">Poné 0 en una zona para que el envío ahí sea gratis.</p>
-        <div class="field" style="max-width:300px;"><label>Recargo sobre la cotización de Andreani ($)</label><input type="number" id="shipSurcharge" min="0" placeholder="0"></div>
-        <p style="font-size:0.78rem;color:#8199a3;margin-top:-6px;">Solo se usa si algún día se conecta la cotización en vivo de Andreani (por ejemplo, para cubrir el embalaje). No se suma a los precios por zona.</p>
+        <div class="field" style="max-width:300px;"><label>Recargo sobre la cotización en vivo ($)</label><input type="number" id="shipSurcharge" min="0" placeholder="0"></div>
+        <p style="font-size:0.78rem;color:#8199a3;margin-top:-6px;">Se suma a cada cotización de Correo Argentino (por ejemplo, para cubrir el embalaje). No se suma a los precios por zona.</p>
         <div id="shippingMsg" style="font-size:0.85rem;margin-bottom:12px;"></div>
         <button type="submit" class="btn btn-primary">Guardar</button>
       </form>
@@ -1424,8 +1424,8 @@
     }
     out.style.color = 'var(--navy)';
     out.innerHTML = data.source !== 'fixed'
-      ? `<strong>${ladFormatPrice(data.price)}</strong> · ${ladEscape(data.label)} <span style="color:#3d8a5c;">(cotizado en vivo con Andreani)</span>`
-      : `<strong>${ladFormatPrice(data.price)}</strong> · ${ladEscape(data.label)} <span style="color:#8A6417;">(precio por zona)</span>`;
+      ? `<strong>${ladFormatPrice(data.price)}</strong> · ${ladEscape(data.label)} <span style="color:#3d8a5c;">(cotizado en vivo con ${data.source === 'correo' ? 'Correo Argentino' : 'Andreani'}${data.deliveryTimeMin ? ` · llega en ${data.deliveryTimeMin === data.deliveryTimeMax ? data.deliveryTimeMin : data.deliveryTimeMin + ' a ' + data.deliveryTimeMax} días hábiles` : ''})</span>`
+      : `<strong>${ladFormatPrice(data.price)}</strong> · ${ladEscape(data.label)} <span style="color:#8A6417;">(precio por zona: Correo no está conectado, no respondió o falta el código postal)</span>`;
   });
 
   // ---------- Configuración: optimizar fotos ya subidas ----------
