@@ -56,7 +56,9 @@ async function ladCartTotal() {
 
 function ladUpdateCartBadge() {
   document.querySelectorAll('.cart-count').forEach(el => {
-    el.textContent = ladCartCount();
+    const count = ladCartCount();
+    el.textContent = count;
+    el.hidden = count === 0;
   });
 }
 

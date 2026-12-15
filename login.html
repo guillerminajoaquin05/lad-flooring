@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14282F">
 <script src="/js/preview-gate.js"></script>
 <title>Iniciar sesión — Lad Flooring</title>
 <meta name="description" content="Iniciá sesión en tu cuenta de Lad Flooring para seguir tus pedidos y compras.">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261215">
 </head>
 <body data-page="login">
 
@@ -32,7 +33,7 @@
 
         <div class="flex" style="align-items:center;gap:12px;margin-bottom:20px;">
           <div style="flex:1;height:1px;background:var(--border);"></div>
-          <span style="font-size:0.8rem;color:#9AA9AE;">o ingresá con tu email</span>
+          <span style="font-size:0.8rem;color:var(--muted);">o ingresá con tu email</span>
           <div style="flex:1;height:1px;background:var(--border);"></div>
         </div>
 
@@ -49,11 +50,11 @@
           </div>
           <div class="flex-between" style="margin-bottom:24px;">
             <label class="checkbox-row" style="align-items:center;"><input type="checkbox"> Recordarme</label>
-            <a href="#" id="linkRecuperar" style="color:var(--gold);font-size:0.88rem;">¿Olvidaste tu contraseña?</a>
+            <a href="#" id="linkRecuperar" style="color:var(--gold-ink);font-size:0.88rem;">¿Olvidaste tu contraseña?</a>
           </div>
           <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
         </form>
-        <p class="form-foot">¿No tenés cuenta? <a href="registro.html" id="linkRegistrate" style="color:var(--gold);text-decoration:underline;">Registrate</a></p>
+        <p class="form-foot">¿No tenés cuenta? <a href="registro.html" id="linkRegistrate" style="color:var(--gold-ink);text-decoration:underline;">Registrate</a></p>
       </div>
 
       <!-- Vista: recuperar contraseña -->
@@ -68,7 +69,7 @@
           </div>
           <button type="submit" class="btn btn-primary btn-block">Enviar link de recupero</button>
         </form>
-        <p class="form-foot"><a href="#" id="linkVolverLogin" style="color:var(--gold);">← Volver a iniciar sesión</a></p>
+        <p class="form-foot"><a href="#" id="linkVolverLogin" style="color:var(--gold-ink);">← Volver a iniciar sesión</a></p>
       </div>
 
       <!-- Vista: confirmación -->

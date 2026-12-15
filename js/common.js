@@ -72,9 +72,9 @@ function ladHeaderHTML() {
       <nav class="main-nav">${ladNavHTML()}</nav>
       <div class="header-actions">
         <a href="cotizacion.html" class="btn btn-primary btn-sm">Cotizar</a>
-        <a href="login.html" class="icon-btn" id="accountLink" title="Mi cuenta">${LAD_ICONS.user}</a>
-        <a href="carrito.html" class="icon-btn" id="cartLink" title="Carrito">${LAD_ICONS.cart}<span class="cart-count">0</span></a>
-        <button class="nav-toggle icon-btn" id="navToggle" aria-label="Abrir menú">${LAD_ICONS.menu}</button>
+        <a href="login.html" class="icon-btn" id="accountLink" title="Mi cuenta" aria-label="Mi cuenta">${LAD_ICONS.user}</a>
+        <a href="carrito.html" class="icon-btn" id="cartLink" title="Carrito" aria-label="Carrito">${LAD_ICONS.cart}<span class="cart-count" hidden>0</span></a>
+        <button class="nav-toggle icon-btn" id="navToggle" aria-label="Menú" aria-expanded="false" aria-controls="mobileNav">${LAD_ICONS.menu}</button>
       </div>
     </div>
     <nav class="mobile-nav" id="mobileNav">${ladNavHTML()}</nav>
@@ -105,16 +105,16 @@ function ladFooterHTML() {
           <h4>Contacto</h4>
           <a href="mailto:info@ladflooring.com">info@ladflooring.com</a>
           <a href="${LAD_WHATSAPP_URL}" target="_blank" rel="noopener">${LAD_ICONS.whatsapp} +54 9 11 2637-1921</a>
-          <a href="#">Lun a Vie de 9 a 18 hs</a>
+          <span class="footer-hours">Lun a vie de 9 a 18 hs</span>
         </div>
         <div>
           <h4>Suscribite</h4>
           <p style="font-size:0.85rem;">Recibí novedades, promociones y tips de mantenimiento.</p>
           <form class="newsletter-form" onsubmit="ladSubscribeNewsletter(event, this); return false;">
-            <input type="email" placeholder="Tu email" required>
+            <input type="email" placeholder="Tu email" aria-label="Tu email" autocomplete="email" required>
             <button class="btn btn-primary btn-sm" type="submit">Enviar</button>
           </form>
-          <p class="newsletter-msg" style="font-size:0.8rem;margin-top:8px;min-height:1.2em;"></p>
+          <p class="newsletter-msg" aria-live="polite" style="font-size:0.8rem;margin-top:8px;min-height:1.2em;"></p>
         </div>
       </div>
     </div>
@@ -148,7 +148,7 @@ async function ladRenderLayout() {
     if (session && session.role === 'admin') {
       const cartLink = document.getElementById('cartLink');
       if (cartLink) {
-        cartLink.outerHTML = `<button type="button" class="icon-btn" id="logoutBtn" title="Cerrar sesión">${LAD_ICONS.logout}</button>`;
+        cartLink.outerHTML = `<button type="button" class="icon-btn" id="logoutBtn" title="Cerrar sesión" aria-label="Cerrar sesión">${LAD_ICONS.logout}</button>`;
         document.getElementById('logoutBtn').addEventListener('click', async () => {
           if (confirm('¿Estás seguro de que querés cerrar sesión?')) {
             await ladLogout();
@@ -162,7 +162,13 @@ async function ladRenderLayout() {
   const toggle = document.getElementById('navToggle');
   const mobileNav = document.getElementById('mobileNav');
   if (toggle && mobileNav) {
-    toggle.addEventListener('click', () => mobileNav.classList.toggle('open'));
+    const setMenu = open => {
+      mobileNav.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", open);
+    };
+    toggle.addEventListener("click", () => setMenu(!mobileNav.classList.contains("open")));
+    // "Contacto" lleva al pie de la misma página: el menú se tiene que cerrar solo
+    mobileNav.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
   }
 
   if (typeof ladUpdateCartBadge === 'function') ladUpdateCartBadge();

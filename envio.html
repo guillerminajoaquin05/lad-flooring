@@ -3,19 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14282F">
 <script src="/js/preview-gate.js"></script>
 <title>Seguimiento de Envío — Lad Flooring</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261215">
 <style>
   .tracker { display:flex; justify-content:space-between; margin:40px 0; position:relative; }
   .tracker::before { content:''; position:absolute; top:16px; left:0; right:0; height:2px; background:var(--border); z-index:0; }
   .tracker-step { position:relative; z-index:1; flex:1; text-align:center; }
-  .tracker-dot { width:34px; height:34px; border-radius:50%; background:var(--white); border:2px solid var(--border); margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-size:0.85rem; color:#9AA9AE; }
-  .tracker-step.done .tracker-dot { background:var(--gold); border-color:var(--gold); color:#fff; box-shadow: 0 6px 16px rgba(185,137,80,0.4); }
+  .tracker-dot { width:34px; height:34px; border-radius:50%; background:var(--white); border:2px solid var(--border); margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-size:0.85rem; color:var(--muted); }
+  .tracker-step.done .tracker-dot { background:var(--gold-btn); border-color:var(--gold-btn); color:#fff; }
   .tracker-step.done span.label { color:var(--navy); }
-  .tracker-step span.label { font-size:0.82rem; color:#9AA9AE; }
+  .tracker-step span.label { font-size:0.82rem; color:var(--muted); }
   .info-card { border:1px solid var(--border); border-radius:var(--radius); padding:20px; background:var(--white); box-shadow: var(--shadow-card); }
   @media (max-width: 480px) {
     .tracker-dot { width:26px; height:26px; font-size:0.72rem; }
@@ -30,7 +31,7 @@
 <section class="section-tight">
   <div class="container" style="max-width:900px;">
     <div class="breadcrumb"><a href="usuario.html">Mi cuenta</a> / Seguimiento de envío</div>
-    <h1>Seguimiento de tu Envío</h1>
+    <h1>Seguimiento de tu envío</h1>
     <p>Pedido <strong id="orderIdLabel">#—</strong> — <span id="zonaLabel">Cargando...</span></p>
 
     <div id="paymentNote" class="pay-note" style="display:none;background:#FBF3E7;border:1px solid var(--gold);border-radius:var(--radius);padding:12px 14px;font-size:0.85rem;margin-bottom:20px;"></div>
@@ -55,10 +56,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js"></script>
-<script src="js/cart.js"></script>
+<script src="js/products.js?v=20261215"></script>
+<script src="js/cart.js?v=20261215"></script>
 <script src="js/auth.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=20261215"></script>
 <script>
   const STATUS_STEPS = ['preparando', 'despachado', 'en_camino', 'entregado'];
   const STATUS_LABELS = { preparando: 'Preparando pedido', despachado: 'Despachado', en_camino: 'En camino', entregado: 'Entregado' };
@@ -91,7 +92,7 @@
     const container = document.querySelector('.container');
 
     if (!pedidoId) {
-      container.innerHTML = '<p style="padding:60px 0;text-align:center;">No se especificó ningún pedido. <a href="usuario.html" style="color:var(--gold);">Volver a Mi Cuenta</a></p>';
+      container.innerHTML = '<p style="padding:60px 0;text-align:center;">No se especificó ningún pedido. <a href="usuario.html" style="color:var(--gold-ink);">Volver a Mi Cuenta</a></p>';
       return;
     }
 
@@ -102,7 +103,7 @@
       .single();
 
     if (error || !order) {
-      container.innerHTML = '<p style="padding:60px 0;text-align:center;">No encontramos ese pedido, o no tenés permiso para verlo. <a href="usuario.html" style="color:var(--gold);">Volver a Mi Cuenta</a></p>';
+      container.innerHTML = '<p style="padding:60px 0;text-align:center;">No encontramos ese pedido, o no tenés permiso para verlo. <a href="usuario.html" style="color:var(--gold-ink);">Volver a Mi Cuenta</a></p>';
       return;
     }
 

@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14282F">
 <script src="/js/preview-gate.js"></script>
 <title>Finalizar Compra — Lad Flooring</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261215">
 <style>
   .order-summary-table { width: 100%; border-collapse: collapse; margin-bottom: var(--space-3); }
   .order-summary-table td { padding: 12px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -36,7 +37,7 @@
     <div id="stepInfo">
       <div class="form-card" style="max-width:none;">
         <h2 style="margin-top:0;">Información de envío</h2>
-        <p style="font-size:0.88rem;color:#5C7784;margin-top:-6px;">Completá los datos de donde querés recibir el pedido.</p>
+        <p style="font-size:0.88rem;color:var(--muted);margin-top:-6px;">Completá los datos de donde querés recibir el pedido.</p>
         <form id="formInfo" novalidate>
           <div class="grid grid-2" style="gap:16px;">
             <div class="field" id="fNombreInfo">
@@ -123,7 +124,7 @@
     <!-- Paso 3: Pago -->
     <div id="stepPago" style="display:none;">
       <div class="form-card" style="max-width:none;">
-        <h2 style="margin-top:0;">Tu Pedido</h2>
+        <h2 style="margin-top:0;">Tu pedido</h2>
         <div style="overflow-x:auto;">
           <table class="order-summary-table" id="orderSummaryTable"></table>
         </div>
@@ -143,7 +144,7 @@
           </div>
         </div>
 
-        <p style="font-size:0.8rem;color:#8199a3;margin-top:20px;">Al realizar el pedido, aceptás nuestros <a href="terminos.html" target="_blank" rel="noopener" style="color:var(--gold);">Términos y Condiciones</a> y nuestra <a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--gold);">Política de Privacidad</a>.</p>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:20px;">Al realizar el pedido, aceptás nuestros <a href="terminos.html" target="_blank" rel="noopener" style="color:var(--gold-ink);">Términos y Condiciones</a> y nuestra <a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--gold-ink);">Política de Privacidad</a>.</p>
         <div class="flex-between checkout-pay-actions" style="margin-top:12px;">
           <button type="button" class="btn btn-outline" style="color:var(--navy);border-color:var(--navy);" id="btnVolverInfo">← Anterior</button>
           <button type="button" class="btn btn-primary btn-lg" id="btnRealizarPedido">Realizar pedido</button>
@@ -173,10 +174,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js"></script>
-<script src="js/cart.js"></script>
+<script src="js/products.js?v=20261215"></script>
+<script src="js/cart.js?v=20261215"></script>
 <script src="js/auth.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=20261215"></script>
 <script>
   const shippingRates = {
     caba: { label: 'Envío CABA', price: 4500 },
@@ -223,8 +224,8 @@
     const row = (label, value, copy) => value ? `
       <div style="padding:7px 0;border-bottom:1px solid rgba(0,0,0,0.06);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-          <span style="color:#8199a3;font-size:0.78rem;">${label}</span>
-          ${copy ? `<button type="button" style="background:none;border:none;padding:0;color:var(--gold);font-family:inherit;font-size:0.82rem;text-decoration:underline;cursor:pointer;" onclick="navigator.clipboard.writeText('${escHTML(value)}').then(() => { this.textContent = 'Copiado ✓'; setTimeout(() => this.textContent = 'Copiar', 1500); })">Copiar</button>` : ''}
+          <span style="color:var(--muted);font-size:0.78rem;">${label}</span>
+          ${copy ? `<button type="button" style="background:none;border:none;padding:0;color:var(--gold-ink);font-family:inherit;font-size:0.82rem;text-decoration:underline;cursor:pointer;" onclick="navigator.clipboard.writeText('${escHTML(value)}').then(() => { this.textContent = 'Copiado ✓'; setTimeout(() => this.textContent = 'Copiar', 1500); })">Copiar</button>` : ''}
         </div>
         <strong style="display:block;overflow-wrap:anywhere;font-size:${copy ? '0.95rem' : '1rem'};">${escHTML(value)}</strong>
       </div>` : '';
@@ -289,7 +290,7 @@
           <td>
             <div class="os-product">
               <div class="ph ${ladImgClass(p.img)}" style="${ladImgBg(p.img)}"></div>
-              <span>${p.name}${item.variant ? `<br><span style="font-size:0.8rem;color:#8199a3;">${item.variant}</span>` : ''}</span>
+              <span>${p.name}${item.variant ? `<br><span style="font-size:0.8rem;color:var(--muted);">${item.variant}</span>` : ''}</span>
             </div>
           </td>
           <td style="text-align:center;">x${item.qty}</td>

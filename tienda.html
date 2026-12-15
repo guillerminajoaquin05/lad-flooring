@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14282F">
 <script src="/js/preview-gate.js"></script>
 <title>Tienda Online — Lad Flooring</title>
 <meta name="description" content="Productos Bona originales para el cuidado y mantenimiento de pisos de madera: limpiadores, aceites, mopas y accesorios.">
@@ -12,7 +13,7 @@
 <meta property="og:url" content="https://ladflooring.com/tienda.html">
 <meta property="og:image" content="https://ladflooring.com/assets/img/living-piso-natural.jpeg">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css?v=20261130b">
+<link rel="stylesheet" href="css/style.css?v=20261215">
 <style>
   .sort-wrap { position: relative; flex-shrink: 0; }
   .sort-btn {
@@ -34,7 +35,7 @@
   }
   .sort-menu button:last-child { border-bottom: none; }
   .sort-menu button:hover { background: var(--bg); }
-  .sort-menu button.active { color: var(--gold); font-weight: bold; }
+  .sort-menu button.active { color: var(--gold-ink); font-weight: bold; }
   .shop-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: var(--space-4); }
   .shop-toolbar .tag-filters { margin-bottom: 0; }
   @media (max-width: 600px) {
@@ -52,11 +53,8 @@
 <div id="lad-header"></div>
 
 <section class="section-tight bg-cream text-center section-decorated">
-  <div class="bg-blob" style="width:320px;height:320px;top:-110px;left:12%;background:var(--gold);opacity:0.5;"></div>
-  <div class="bg-blob" style="width:260px;height:260px;bottom:-120px;right:10%;background:var(--steel-blue);opacity:0.45;"></div>
   <div class="container">
-    <span class="eyebrow">Tienda online</span>
-    <h1>Productos destacados</h1>
+    <h1>Tienda online</h1>
     <p style="max-width:600px;margin:0 auto;">Desde los mejores productos de cuidado hasta el piso que querés instalar.</p>
   </div>
 </section>
@@ -70,7 +68,7 @@
         <button data-line="flotantes">Pisos Flotantes</button>
       </div>
       <div class="sort-wrap">
-        <button class="sort-btn" id="sortBtn" title="Ordenar" aria-label="Ordenar">☰</button>
+        <button class="sort-btn" id="sortBtn" title="Ordenar" aria-label="Ordenar productos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button>
         <div class="sort-menu" id="sortMenu">
           <button data-sort="relevancia" class="active">Relevancia</button>
           <button data-sort="precio-asc">Precio: menor a mayor</button>
@@ -86,10 +84,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js?v=20261130"></script>
-<script src="js/cart.js"></script>
+<script src="js/products.js?v=20261215"></script>
+<script src="js/cart.js?v=20261215"></script>
 <script src="js/auth.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=20261215"></script>
 <script>
   let currentLine = 'todos';
   let currentSort = 'relevancia';
@@ -104,10 +102,10 @@
 
   async function renderProducts() {
     const grid = document.getElementById('productGrid');
-    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#8199a3;">Cargando productos...</p>';
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--muted);">Cargando productos…</p>';
     const products = sortProducts(await ladGetProducts({ line: currentLine }));
     if (products.length === 0) {
-      grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#8199a3;">No hay productos en esta categoría por el momento.</p>';
+      grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--muted);">No hay productos en esta categoría por el momento.</p>';
       return;
     }
     grid.innerHTML = products.map(ladProductCardHTML).join('');

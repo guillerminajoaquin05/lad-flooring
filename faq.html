@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14282F">
 <script src="/js/preview-gate.js"></script>
 <title>Preguntas Frecuentes — Lad Flooring</title>
 <meta name="description" content="Respuestas a las consultas más frecuentes sobre los servicios, envíos y compras de Lad Flooring.">
@@ -12,7 +13,7 @@
 <meta property="og:url" content="https://ladflooring.com/faq.html">
 <meta property="og:image" content="https://ladflooring.com/assets/img/living-piso-natural.jpeg">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261215">
 <style>
   .faq-list { max-width: 760px; margin: 0 auto; }
   .faq-item {
@@ -42,7 +43,7 @@
     border: 1px solid var(--border);
     display: flex; align-items: center; justify-content: center;
     font-size: 1.1rem;
-    color: var(--gold);
+    color: var(--gold-ink);
     transition: transform 0.25s ease;
   }
   .faq-item[open] summary .faq-icon { transform: rotate(45deg); }
@@ -54,11 +55,8 @@
 <div id="lad-header"></div>
 
 <section class="section-tight bg-navy text-center section-decorated">
-  <div class="bg-blob" style="width:300px;height:300px;top:-110px;left:15%;background:var(--gold);"></div>
-  <div class="bg-blob" style="width:260px;height:260px;bottom:-120px;right:12%;background:var(--steel-blue);"></div>
   <div class="container">
-    <span class="eyebrow">¿Tenés dudas?</span>
-    <h1>Preguntas Frecuentes</h1>
+    <h1>Preguntas frecuentes</h1>
     <p style="max-width:600px;margin:0 auto;">Las consultas más habituales sobre nuestros servicios, envíos y compras. Si no encontrás lo que buscás, escribinos.</p>
   </div>
 </section>
@@ -81,11 +79,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js"></script>
+<script src="js/products.js?v=20261215"></script>
 <script src="js/faqs.js"></script>
-<script src="js/cart.js"></script>
+<script src="js/cart.js?v=20261215"></script>
 <script src="js/auth.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=20261215"></script>
 <script>
 (async () => {
   const faqs = await ladGetFaqs();

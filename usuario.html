@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14282F">
 <script src="/js/preview-gate.js"></script>
 <title>Mi Cuenta — Lad Flooring</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261215">
 <style>
   .account-layout { display:grid; grid-template-columns: 240px 1fr; gap:40px; align-items:start; }
   .account-nav { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow: var(--shadow-card); }
@@ -16,7 +17,7 @@
   .account-nav button:last-child { border-bottom:none; }
   .order-card { border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:16px; background:var(--white); box-shadow: var(--shadow-card); transition: transform 0.25s ease, box-shadow 0.25s ease; }
   .order-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); }
-  .order-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:0.85rem; color:#5C7784; }
+  .order-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:0.85rem; color:var(--muted); }
   .status-pill { display:inline-block; padding:3px 12px; border-radius:20px; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.5px; }
   .status-entregado { background:#DCEEE1; color:#2F6B45; }
   .status-camino { background:#DCE9F0; color:#2C5E77; }
@@ -33,7 +34,7 @@
 
 <section class="section-tight">
   <div class="container">
-    <h1>Mi Cuenta</h1>
+    <h1>Mi cuenta</h1>
     <div class="account-layout">
       <nav class="account-nav">
         <button class="active" data-tab="compras">Mis Compras</button>
@@ -61,7 +62,7 @@
 
         <div id="tabEnvios" style="display:none;">
           <h3 style="margin-bottom:16px;">Seguimiento de envíos</h3>
-          <div id="shipmentsList"><p style="color:#8199a3;">Cargando...</p></div>
+          <div id="shipmentsList"><p style="color:var(--muted);">Cargando...</p></div>
         </div>
       </div>
     </div>
@@ -72,10 +73,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js"></script>
-<script src="js/cart.js"></script>
+<script src="js/products.js?v=20261215"></script>
+<script src="js/cart.js?v=20261215"></script>
 <script src="js/auth.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=20261215"></script>
 <script>
   const statusLabel = { preparando: 'Preparando', despachado: 'Despachado', en_camino: 'En camino', entregado: 'Entregado' };
   const statusClass = { preparando: 'pendiente', despachado: 'pendiente', en_camino: 'camino', entregado: 'entregado' };
@@ -90,7 +91,7 @@
   function orderPaymentNote(o) {
     if (o.payment_status === 'pendiente' && o.payment_method === 'transferencia') {
       const wa = 'https://wa.me/5491126371921?text=' + encodeURIComponent(`Hola! Te escribo por la transferencia del pedido #${o.id} por ${ladFormatPrice(o.total)}.`);
-      return `<p style="font-size:0.85rem;color:#8A6417;margin:8px 0 0;">Estamos esperando tu transferencia. <a href="${wa}" target="_blank" rel="noopener" style="color:var(--gold);">Escribinos por WhatsApp</a> si necesitás los datos para transferir o para mandarnos el comprobante.</p>`;
+      return `<p style="font-size:0.85rem;color:#8A6417;margin:8px 0 0;">Estamos esperando tu transferencia. <a href="${wa}" target="_blank" rel="noopener" style="color:var(--gold-ink);">Escribinos por WhatsApp</a> si necesitás los datos para transferir o para mandarnos el comprobante.</p>`;
     }
     if (o.payment_status === 'pendiente') return '<p style="font-size:0.85rem;color:#8A6417;margin:8px 0 0;">Tu pago todavía se está procesando. Te avisamos por email apenas se confirme.</p>';
     if (o.payment_status === 'rechazado') return '<p style="font-size:0.85rem;color:#A94442;margin:8px 0 0;">El pago no se pudo completar. Podés volver a comprar desde la tienda o escribirnos por WhatsApp.</p>';
@@ -102,28 +103,28 @@
     const active = orders.filter(o => o.payment_status === 'aprobado' && o.order_status !== 'entregado');
     const delivered = orders.filter(o => o.payment_status === 'aprobado' && o.order_status === 'entregado');
     if (!active.length && !delivered.length) {
-      wrap.innerHTML = '<p style="color:#8199a3;">Todavía no tenés envíos. Cuando se apruebe el pago de una compra, vas a poder seguirla desde acá.</p>';
+      wrap.innerHTML = '<p style="color:var(--muted);">Todavía no tenés envíos. Cuando se apruebe el pago de una compra, vas a poder seguirla desde acá.</p>';
       return;
     }
     const row = (o) => `
       <div class="order-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
         <div>
           <div style="font-weight:bold;color:var(--navy);">Pedido #${o.id}</div>
-          <div style="font-size:0.82rem;color:#5C7784;">${new Date(o.created_at).toLocaleDateString('es-AR')}${o.tracking_number ? ` · Seguimiento: ${String(o.tracking_number).replace(/[&<>"']/g, '')}` : ''}</div>
+          <div style="font-size:0.82rem;color:var(--muted);">${new Date(o.created_at).toLocaleDateString('es-AR')}${o.tracking_number ? ` · Seguimiento: ${String(o.tracking_number).replace(/[&<>"']/g, '')}` : ''}</div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
           ${orderPill(o)}
           <a href="envio.html?pedido=${o.id}" class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--navy);">Ver seguimiento</a>
         </div>
       </div>`;
-    wrap.innerHTML = (active.length ? active.map(row).join('') : '<p style="color:#8199a3;">No tenés envíos en curso.</p>') +
+    wrap.innerHTML = (active.length ? active.map(row).join('') : '<p style="color:var(--muted);">No tenés envíos en curso.</p>') +
       (delivered.length ? `<h4 style="margin:24px 0 12px;">Entregados</h4>${delivered.map(row).join('')}` : '');
   }
 
   async function loadOrders() {
     const list = document.getElementById('ordersList');
     if (!ladSupabase) {
-      list.innerHTML = '<p style="color:#8199a3;">Supabase todavía no está conectado.</p>';
+      list.innerHTML = '<p style="color:var(--muted);">Supabase todavía no está conectado.</p>';
       return;
     }
     const { data: orders, error } = await ladSupabase
@@ -138,7 +139,7 @@
     }
     renderShipments(orders || []);
     if (!orders || orders.length === 0) {
-      list.innerHTML = '<p style="color:#8199a3;">Todavía no hiciste ninguna compra. <a href="tienda.html" style="color:var(--gold);">Ir a la tienda</a></p>';
+      list.innerHTML = '<p style="color:var(--muted);">Todavía no hiciste ninguna compra. <a href="tienda.html" style="color:var(--gold-ink);">Ir a la tienda</a></p>';
       return;
     }
 
@@ -151,7 +152,7 @@
         ${o.order_items.map(item => `
           <div class="order-item">
             <div class="ph ${item.products ? ladImgClass(item.products.image_url) : 'ph-1'}" style="${item.products ? ladImgBg(item.products.image_url) : ''}"></div>
-            <div style="flex:1;">${item.products ? item.products.name : 'Producto'}${item.variant ? ` <span style="color:#8199a3;font-size:0.85rem;">(${item.variant})</span>` : ''} × ${item.qty}</div>
+            <div style="flex:1;">${item.products ? item.products.name : 'Producto'}${item.variant ? ` <span style="color:var(--muted);font-size:0.85rem;">(${item.variant})</span>` : ''} × ${item.qty}</div>
           </div>`).join('')}
         <div class="flex-between" style="margin-top:10px;">
           <strong>Total: ${ladFormatPrice(o.total)}</strong>

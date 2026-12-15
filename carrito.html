@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14282F">
 <script src="/js/preview-gate.js"></script>
 <title>Carrito — Lad Flooring</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261215">
 <style>
   .cart-product-cell { display: flex; align-items: center; gap: 14px; }
   .cart-product-cell .ph { width: 64px; height: 64px; border-radius: var(--radius-sm); flex-shrink: 0; }
@@ -20,7 +21,7 @@
 
 <section class="section-tight">
   <div class="container">
-    <h1>Tu Carrito</h1>
+    <h1>Tu carrito</h1>
 
     <div id="cartHasItems">
       <div style="overflow-x:auto;">
@@ -44,9 +45,9 @@
 
       <div class="grid grid-2" style="gap:32px;align-items:start;margin-top:var(--space-4);">
         <div class="calc-envio">
-          <h3 style="margin-top:0;">Calcular Envío</h3>
+          <h3 style="margin-top:0;">Calcular envío</h3>
           <div class="field">
-            <label>Provincia</label>
+            <label for="provinciaSelect">Provincia</label>
             <select id="provinciaSelect">
               <option value="caba">Ciudad Autónoma de Buenos Aires</option>
               <option value="gba">Buenos Aires</option>
@@ -74,7 +75,7 @@
               <option value="lejano">Tucumán</option>
             </select>
           </div>
-          <p style="font-size:0.85rem;color:#5C7784;margin-top:0;">El costo de envío depende de la provincia de entrega.</p>
+          <p style="font-size:0.85rem;color:var(--muted);margin-top:0;">El costo de envío depende de la provincia de entrega.</p>
         </div>
 
         <div class="totales-carrito">
@@ -88,7 +89,7 @@
               <td class="t-label">Envío</td>
               <td class="t-value">
                 <span id="zonaShippingLabel">Envío</span> — <span id="zonaShippingPrice">…</span>
-                <div style="font-size:0.78rem;color:#8199a3;font-weight:normal;">Estimado según la provincia. El costo exacto se calcula con tu código postal al finalizar la compra.</div>
+                <div style="font-size:0.78rem;color:var(--muted);font-weight:normal;">Estimado según la provincia. El costo exacto se calcula con tu código postal al finalizar la compra.</div>
               </td>
             </tr>
             <tr class="t-total">
@@ -111,10 +112,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js"></script>
-<script src="js/cart.js"></script>
+<script src="js/products.js?v=20261215"></script>
+<script src="js/cart.js?v=20261215"></script>
 <script src="js/auth.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=20261215"></script>
 <script>
   const shippingRates = {
     caba: { label: 'Envío CABA', price: 4500 },
@@ -167,25 +168,25 @@
       const vArg = v ? `'${v}'` : 'null';
       return `
         <tr>
-          <td><button class="cart-row-remove" onclick="ladRemoveFromCart('${p.id}', ${vArg}); renderCart();" title="Quitar">✕</button></td>
-          <td>
+          <td class="cart-cell-remove"><button type="button" class="cart-row-remove" onclick="ladRemoveFromCart('${p.id}', ${vArg}); renderCart();" title="Quitar" aria-label="Quitar ${p.name}">✕</button></td>
+          <td class="cart-cell-product">
             <div class="cart-product-cell">
               <div class="ph ${ladImgClass(p.img)}" style="${ladImgBg(p.img)}"></div>
               <div>
                 <a href="producto.html?id=${p.id}">${p.name}</a>
-                ${item.variant ? `<div style="font-size:0.8rem;color:#8199a3;">${item.variant}</div>` : ''}
+                ${item.variant ? `<div style="font-size:0.8rem;color:var(--muted);">${item.variant}</div>` : ''}
               </div>
             </div>
           </td>
-          <td>${ladFormatPrice(p.price)}</td>
-          <td>
+          <td class="cart-cell-price">${ladFormatPrice(p.price)}</td>
+          <td class="cart-cell-qty">
             <div class="qty-box">
-              <button type="button" onclick="ladUpdateQty('${p.id}', ${item.qty - 1}, ${vArg}); renderCart();">−</button>
-              <input type="text" value="${item.qty}" readonly>
-              <button type="button" onclick="ladUpdateQty('${p.id}', ${item.qty + 1}, ${vArg}); renderCart();">+</button>
+              <button type="button" aria-label="Restar uno" onclick="ladUpdateQty('${p.id}', ${item.qty - 1}, ${vArg}); renderCart();">−</button>
+              <input type="text" value="${item.qty}" readonly aria-label="Cantidad">
+              <button type="button" aria-label="Sumar uno" onclick="ladUpdateQty('${p.id}', ${item.qty + 1}, ${vArg}); renderCart();">+</button>
             </div>
           </td>
-          <td style="font-weight:600;">${ladFormatPrice(p.price * item.qty)}</td>
+          <td class="cart-cell-subtotal" style="font-weight:600;">${ladFormatPrice(p.price * item.qty)}</td>
         </tr>`;
     }).join('');
 

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14282F">
 <script src="/js/preview-gate.js"></script>
 <title>Quiénes Somos — Lad Flooring</title>
 <meta name="description" content="Más de 20 años renovando pisos de madera en Buenos Aires. Conocé la historia de Lad Flooring y nuestros trabajos destacados.">
@@ -12,16 +13,15 @@
 <meta property="og:url" content="https://ladflooring.com/nosotros.html">
 <meta property="og:image" content="https://ladflooring.com/assets/img/taller-equipo.jpeg">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261215">
 </head>
 <body data-page="nosotros">
 
 <div id="lad-header"></div>
 
 <section class="section bg-cream">
-  <div class="container grid grid-2" style="align-items:start;">
+  <div class="container grid grid-2" style="align-items:center;gap:var(--space-5);">
     <div>
-      <span class="eyebrow">Quiénes somos</span>
       <h1>Somos Lad Flooring</h1>
       <p>LAD Flooring nació en 2003 con una convicción simple: un buen piso transforma un espacio.</p>
       <p>Con más de 20 años en el rubro, seguimos creyendo lo mismo. Crecimos, incorporamos tecnología de lijado 99% sin polvo y nos convertimos en proveedores oficiales de Bona — la marca referente en pisos de madera a nivel mundial. Pero lo que no cambió es el compromiso con cada trabajo y con cada cliente.</p>
@@ -29,9 +29,9 @@
       <p>Porque al final, no hacemos solo pisos. Hacemos espacios que se disfrutan.</p>
       <p style="font-style:italic;font-weight:700;">LAD FLOORING - Soluciones profesionales para tus pisos de madera.</p>
     </div>
-    <div class="media-stack" style="margin-top:40px;">
+    <div class="media-stack">
       <div class="ph" style="height:420px;border-radius:var(--radius-lg);background-image:url('assets/img/taller-equipo.jpeg');background-size:cover;background-position:center;"></div>
-      <div class="floating-badge glass" style="left:-28px;top:-24px;">
+      <div class="stat-badge stat-badge-top">
         <strong>+20 años</strong>
         <span>de trayectoria</span>
       </div>
@@ -59,20 +59,19 @@
 <section class="section">
   <div class="container">
     <div class="section-header">
-      <span class="eyebrow">Nuestra filosofía</span>
       <h2>Cómo trabajamos</h2>
     </div>
     <div class="grid grid-3" style="gap:var(--space-5);">
       <div style="max-width:320px;">
-        <h3 style="min-height:3.3rem;text-align:center;">Nuestro equipo</h3>
+        <h3>Nuestro equipo</h3>
         <p>Contamos con un equipo capacitado y certificado, comprometido con la calidad en cada etapa del trabajo. La atención es personalizada y el trato, profesional — desde la primera consulta hasta la entrega final.</p>
       </div>
       <div style="max-width:320px;">
-        <h3 style="min-height:3.3rem;text-align:center;">Tecnología de última generación</h3>
+        <h3>Tecnología de última generación</h3>
         <p>Combinamos experiencia con tecnología, trabajamos exclusivamente con maquinaria y productos Bona certificados incluyendo sistema 99% sin polvo — el estándar de referencia en Europa para el cuidado y tratamiento de pisos de madera.</p>
       </div>
       <div style="max-width:320px;">
-        <h3 style="min-height:3.3rem;text-align:center;">Acompañamiento Integral</h3>
+        <h3>Acompañamiento integral</h3>
         <p>El trabajo no termina con la entrega. Respondemos consultas, hacemos seguimiento y si algo requiere revisión, volvemos. También te orientamos en el cuidado y mantenimiento del piso con productos profesionales — para que el resultado dure en el tiempo.</p>
       </div>
     </div>
@@ -82,8 +81,7 @@
 <section class="section bg-cream">
   <div class="container">
     <div class="section-header">
-      <span class="eyebrow">Nuestro trabajo</span>
-      <h2>Trabajos Destacados</h2>
+      <h2>Trabajos destacados</h2>
     </div>
     <div class="grid grid-4" id="projectsGrid"></div>
   </div>
@@ -114,10 +112,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js"></script>
-<script src="js/cart.js"></script>
+<script src="js/products.js?v=20261215"></script>
+<script src="js/cart.js?v=20261215"></script>
 <script src="js/auth.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=20261215"></script>
 <script>
   /* Respaldo: se muestra solo si todavía no existe la tabla "projects" en Supabase
      (ver supabase/projects.sql). Los trabajos se editan desde el panel de admin. */
@@ -157,7 +155,7 @@
     document.getElementById('projectsGrid').innerHTML = PROJECTS.map((p, i) => {
       const cover = (p.images || [])[0];
       return `
-    <div class="card" style="cursor:pointer;" onclick="openProjectLightbox(${i})">
+    <div class="card" style="cursor:pointer;" role="button" tabindex="0" aria-label="Ver fotos: ${p.title}" onclick="openProjectLightbox(${i})" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProjectLightbox(${i}); }">
       <div class="card-img ph ${cover ? '' : 'ph-3'}" style="${cover ? `background-image:url('${cover.replace(/'/g, "%27")}');` : ''}">
         ${cover ? '' : `<span class="ph-tag">Foto: ${p.title.toLowerCase()}</span>`}
       </div>

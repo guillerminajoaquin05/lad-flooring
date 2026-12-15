@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14282F">
 <script src="/js/preview-gate.js"></script>
 <title>Producto — Lad Flooring</title>
 <meta name="description" id="metaDescription" content="Productos Bona originales para el cuidado de pisos de madera.">
@@ -11,7 +12,7 @@
 <meta property="og:type" content="product">
 <meta property="og:image" id="ogImage" content="https://ladflooring.com/assets/img/living-piso-natural.jpeg">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css?v=20261130b">
+<link rel="stylesheet" href="css/style.css?v=20261215">
 </head>
 <body data-page="tienda">
 
@@ -38,8 +39,7 @@
 <section class="section bg-cream">
   <div class="container">
     <div class="section-header">
-      <span class="eyebrow">También te puede interesar</span>
-      <h2>Otros productos</h2>
+      <h2>También te puede interesar</h2>
     </div>
     <div class="grid grid-4 product-grid-compact" id="relatedGrid"></div>
   </div>
@@ -49,10 +49,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js?v=20261130"></script>
-<script src="js/cart.js"></script>
+<script src="js/products.js?v=20261215"></script>
+<script src="js/cart.js?v=20261215"></script>
 <script src="js/auth.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=20261215"></script>
 <script>
 (async () => {
   const params = new URLSearchParams(window.location.search);
@@ -87,7 +87,7 @@
       ${ladIsConsultOnly(product) ? `
       <p class="price-consult" style="font-size:1.1rem;margin:14px 0;">Precio a consultar</p>
       <p style="white-space:pre-line;">${product.description}</p>
-      <p style="font-size:0.9rem;color:#5C7784;">El precio depende de la superficie, la colocación y la disponibilidad. Escribinos y te pasamos un presupuesto.</p>
+      <p style="font-size:0.9rem;color:var(--muted);">El precio depende de la superficie, la colocación y la disponibilidad. Escribinos y te pasamos un presupuesto.</p>
       <div style="margin:24px 0;">${ladConsultButtonHTML(product, '')}</div>` : `
       <div style="margin:14px 0;">
         ${product.oldPrice ? `<span class="price-old">${ladFormatPrice(product.oldPrice)}</span>` : ''}
@@ -107,7 +107,7 @@
         <button id="addToCartBtn" class="btn btn-primary" ${product.stock > 0 ? '' : 'disabled'}>Agregar al carrito</button>
       </div>
       <div class="divider"></div>
-      <p style="font-size:0.85rem;color:#8199a3;">Envíos a todo el país. Consultá el costo de envío en el carrito según tu provincia.</p>`}
+      <p style="font-size:0.85rem;color:var(--muted);">Envíos a todo el país. Consultá el costo de envío en el carrito según tu provincia.</p>`}
     </div>
   `;
 

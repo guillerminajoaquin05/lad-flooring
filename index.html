@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14282F">
 <script src="/js/preview-gate.js"></script>
 <title>Lad Flooring — Especialistas en Pisos de Madera</title>
 <meta name="description" content="Colocación, restauración y mantenimiento de pisos de madera en Buenos Aires. Proveedores oficiales Bona, tecnología 99% sin polvo y más de 20 años de experiencia.">
@@ -12,7 +13,7 @@
 <meta property="og:url" content="https://ladflooring.com/index.html">
 <meta property="og:image" content="https://ladflooring.com/assets/img/living-piso-natural.jpeg">
 <link rel="icon" href="assets/img/logo-mark.svg">
-<link rel="stylesheet" href="css/style.css?v=20261130b">
+<link rel="stylesheet" href="css/style.css?v=20261215">
 </head>
 <body data-page="home">
 
@@ -22,19 +23,17 @@
 <section class="hero" id="hero">
   <div class="hero-slide active" style="background-image:url('assets/img/living-piso-natural.jpeg');">
     <div class="hero-content">
-      <span class="eyebrow">Colocación &amp; Restauración</span>
       <h1>Soluciones profesionales para tus pisos de madera</h1>
       <p>Renovación, reparación y mantenimiento con 20 años de experiencia.</p>
-      <a href="servicios.html" class="btn btn-primary">Ver Servicios</a>
+      <a href="servicios.html" class="btn btn-primary">Ver servicios</a>
     </div>
   </div>
   <div class="hero-slide" style="background-image:url('assets/img/lijado-sin-polvo.jpeg');">
     <div class="hero-content">
-      <span class="eyebrow">Última generación</span>
       <h1>Tecnología 99%<br>sin polvo</h1>
       <p>Trabajamos sin interrumpir tu vida.</p>
       <p>Sin cubrir muebles, sin caos, sin días de limpieza.</p>
-      <a href="tienda.html?linea=bona" class="btn btn-primary">Conocé más</a>
+      <a href="servicios.html" class="btn btn-primary">Conocé más</a>
     </div>
   </div>
   <div class="hero-slide">
@@ -42,14 +41,13 @@
       <source src="assets/video/bona-bidones.mp4" type="video/mp4">
     </video>
     <div class="hero-content">
-      <span class="eyebrow">Tienda Online</span>
       <h1>Proveedores oficiales Bona</h1>
       <p>Explorá nuestras especialidades y encontrá lo que tu piso necesita. </p>
-      <a href="servicios.html?categoria=outdoor" class="btn btn-primary">Comprar</a>
+      <a href="tienda.html?linea=bona" class="btn btn-primary">Comprar</a>
     </div>
   </div>
-  <button class="hero-arrow prev" onclick="ladHeroMove(-1)" aria-label="Anterior">‹</button>
-  <button class="hero-arrow next" onclick="ladHeroMove(1)" aria-label="Siguiente">›</button>
+  <button class="hero-arrow prev" onclick="ladHeroMove(-1)" aria-label="Diapositiva anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="hero-arrow next" onclick="ladHeroMove(1)" aria-label="Diapositiva siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="hero-dots" id="heroDots"></div>
 </section>
 </div>
@@ -57,7 +55,6 @@
 <section class="section">
   <div class="container">
     <div class="section-header">
-      <span class="eyebrow">Explorá por categoría</span>
       <h2>Nuestros servicios</h2>
       <p>Tres grandes mundos para encontrar rápido la solución que necesitás.</p>
     </div>
@@ -89,8 +86,7 @@
   <div class="container">
     <div class="flex-between" style="margin-bottom:var(--space-4); flex-wrap:wrap; gap:16px;">
       <div>
-        <span class="eyebrow">Tienda online</span>
-        <h2 class="mt-0">Productos Destacados</h2>
+        <h2 class="mt-0">Productos destacados</h2>
       </div>
       <a href="tienda.html" class="btn btn-primary">Ver toda la tienda</a>
     </div>
@@ -99,21 +95,20 @@
 </section>
 
 <section class="section bg-cream">
-  <div class="container grid grid-2" style="align-items:stretch;">
+  <div class="container grid grid-2" style="align-items:center;gap:var(--space-5);">
     <div class="media-stack">
       <div class="ph" style="height:380px;border-radius:var(--radius-lg);background-image:url('assets/img/equipo-en-obra.jpeg');"></div>
-      <div class="floating-badge glass-dark stat-badge-home">
+      <div class="stat-badge">
         <strong>+2400</strong>
         <span>renovaciones hechas</span>
       </div>
     </div>
-    <div style="display:flex;flex-direction:column;max-width:380px;">
-      <span class="eyebrow">Quiénes somos</span>
+    <div style="max-width:460px;">
       <h2>Somos Lad Flooring</h2>
       <p>Somos especialistas en pisos de madera, con más de 20 años de experiencia en renovación, reparación y mantenimiento.</p>
       <p>Buscamos resultados duraderos y bien terminados para que puedas disfrutar tus espacios en su mejor versión.
       </p>
-      <a href="nosotros.html" class="btn btn-primary" style="margin-top:auto;align-self:flex-start;">Conocer más</a>
+      <a href="nosotros.html" class="btn btn-primary" style="margin-top:8px;">Conocer más</a>
     </div>
   </div>
 </section>
@@ -122,10 +117,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/products.js?v=20261130"></script>
-<script src="js/cart.js"></script>
+<script src="js/products.js?v=20261215"></script>
+<script src="js/cart.js?v=20261215"></script>
 <script src="js/auth.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=20261215"></script>
 <script>
   // Carrusel del hero
   let ladHeroIndex = 0;
@@ -133,6 +128,8 @@
   const ladDotsWrap = document.getElementById('heroDots');
   ladSlides.forEach((_, i) => {
     const dot = document.createElement('button');
+    dot.type = "button";
+    dot.setAttribute("aria-label", `Ir a la diapositiva ${i + 1}`);
     if (i === 0) dot.classList.add('active');
     dot.addEventListener('click', () => ladHeroGoTo(i));
     ladDotsWrap.appendChild(dot);
@@ -145,7 +142,14 @@
     ladDotsWrap.children[ladHeroIndex].classList.add('active');
   }
   function ladHeroMove(dir) { ladHeroGoTo(ladHeroIndex + dir); }
-  setInterval(() => ladHeroMove(1), 9000);
+  // Avance automático: se frena con el mouse o el foco encima, y no corre si la persona pidió menos movimiento
+  const ladHero = document.getElementById("hero");
+  const ladLessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (ladLessMotion) ladHero.querySelector(".hero-video").pause();
+  else setInterval(() => {
+    if (document.hidden || ladHero.matches(":hover, :focus-within")) return;
+    ladHeroMove(1);
+  }, 9000);
 
   // Productos destacados
   document.addEventListener('DOMContentLoaded', async () => {
