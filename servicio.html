@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pdogvswdhqioarkpppua.supabase.co https://www.afip.gob.ar; media-src 'self' blob: https://pdogvswdhqioarkpppua.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://pdogvswdhqioarkpppua.supabase.co wss://pdogvswdhqioarkpppua.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#14282F">
-<script src="/js/preview-gate.js"></script>
+<script src="/js/preview-gate.js?v=20261224"></script>
 <title>Servicio — Lad Flooring</title>
 <meta name="description" id="metaDescription" content="Conocé este servicio de Lad Flooring para pisos de madera.">
 <meta property="og:title" id="ogTitle" content="Servicio — Lad Flooring">
@@ -53,13 +55,13 @@
 
 <div id="lad-footer"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-config.js"></script>
-<script src="js/products.js?v=20261215"></script>
-<script src="js/services.js?v=20260928b"></script>
-<script src="js/cart.js?v=20261215"></script>
-<script src="js/auth.js"></script>
-<script src="js/common.js?v=20261215"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="js/supabase-config.js?v=20261224"></script>
+<script src="js/products.js?v=20261224"></script>
+<script src="js/services.js?v=20261224"></script>
+<script src="js/cart.js?v=20261224"></script>
+<script src="js/auth.js?v=20261224"></script>
+<script src="js/common.js?v=20261224"></script>
 <script>
 (async () => {
   const params = new URLSearchParams(window.location.search);
@@ -77,18 +79,18 @@
     <div>
       <div id="mainMedia">
         <div class="ph service-photo ${ladImgClass(service.img)}" style="height:420px;border-radius:var(--radius-lg);">
-          <span class="ph-tag">Foto: ${service.name.toLowerCase()}</span>
+          <span class="ph-tag">Foto: ${ladEscape(service.name.toLowerCase())}</span>
         </div>
       </div>
       <div class="gallery-thumbs" id="galleryThumbs" style="display:none;"></div>
     </div>
     <div>
-      ${service.categories.map(c => `<span class="badge badge-outline">${ladServiceCategoryLabel(c)}</span>`).join(' ')}
-      <h1 style="margin-top:14px;">${service.name}</h1>
-      <p style="white-space:pre-line;">${service.description}</p>
+      ${service.categories.map(c => `<span class="badge badge-outline">${ladEscape(ladServiceCategoryLabel(c))}</span>`).join(' ')}
+      <h1 style="margin-top:14px;">${ladEscape(service.name)}</h1>
+      <p style="white-space:pre-line;">${ladEscape(service.description)}</p>
       <h4>¿Qué incluye?</h4>
       <ul class="includes-list">
-        ${service.includes.map(item => `<li>${item}</li>`).join('')}
+        ${service.includes.map(item => `<li>${ladEscape(item)}</li>`).join('')}
       </ul>
       <div class="divider"></div>
       <a href="cotizacion.html?modulo=${encodeURIComponent(service.categories.includes('Outdoors') ? 'Exteriores / Decks' : (service.categories[0] || ''))}" class="btn btn-primary btn-lg" style="margin-top:8px;">Solicitar cotización para este servicio</a>
@@ -117,14 +119,14 @@
     .slice(0, 3)
     .map(s => `
       <div class="card">
-        <a href="servicio.html?id=${s.id}"><div class="card-img ph service-photo ${ladImgClass(s.img)}" style="${ladImgBg(s.img)}"></div></a>
+        <a href="servicio.html?id=${encodeURIComponent(s.id)}"><div class="card-img ph service-photo ${ladImgClass(s.img)}" style="${ladImgBg(s.img)}"></div></a>
         <div class="card-body">
-          <div class="service-tags">${s.categories.map(c => `<span class="badge badge-outline badge-sm">${ladServiceCategoryLabel(c)}</span>`).join('')}</div>
-          <h3 style="margin-top:10px;"><a href="servicio.html?id=${s.id}">${s.name}</a></h3>
-          <p>${s.shortDescription}</p>
+          <div class="service-tags">${s.categories.map(c => `<span class="badge badge-outline badge-sm">${ladEscape(ladServiceCategoryLabel(c))}</span>`).join('')}</div>
+          <h3 style="margin-top:10px;"><a href="servicio.html?id=${encodeURIComponent(s.id)}">${ladEscape(s.name)}</a></h3>
+          <p>${ladEscape(s.shortDescription)}</p>
         </div>
         <div class="card-footer">
-          <a href="servicio.html?id=${s.id}" class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--navy);">Ver más</a>
+          <a href="servicio.html?id=${encodeURIComponent(s.id)}" class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--navy);">Ver más</a>
         </div>
       </div>
     `).join('');

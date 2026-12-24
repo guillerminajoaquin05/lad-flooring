@@ -46,17 +46,17 @@ async function ladGetServiceById(id) {
 function ladRenderServiceGallery({ urls, mediaMount, thumbsMount, alt }) {
   const show = (url) => {
     mediaMount.innerHTML = ladIsVideoUrl(url)
-      ? `<video class="service-main-photo service-main-video" src="${url}" controls muted playsinline preload="metadata"></video>`
-      : `<img class="service-main-photo" src="${url}" alt="${(alt || '').replace(/"/g, '&quot;')}">`;
+      ? `<video class="service-main-photo service-main-video" src="${ladEscape(url)}" controls muted playsinline preload="metadata"></video>`
+      : `<img class="service-main-photo" src="${ladEscape(url)}" alt="${ladEscape(alt)}">`;
   };
   show(urls[0]);
   if (urls.length < 2) { thumbsMount.style.display = 'none'; return; }
   thumbsMount.style.display = 'flex';
   thumbsMount.innerHTML = urls.map((url, i) => ladIsVideoUrl(url)
-    ? `<div class="gallery-thumb gallery-thumb-video ${i === 0 ? 'active' : ''}" data-url="${url}" title="Video">
-         <video src="${url}#t=0.5" muted preload="metadata" playsinline></video>
+    ? `<div class="gallery-thumb gallery-thumb-video ${i === 0 ? 'active' : ''}" data-url="${ladEscape(url)}" title="Video">
+         <video src="${ladEscape(url)}#t=0.5" muted preload="metadata" playsinline></video>
        </div>`
-    : `<div class="gallery-thumb service-photo ${i === 0 ? 'active' : ''}" style="background-image:url('${url.replace(/'/g, "%27")}');" data-url="${url}"></div>`
+    : `<div class="gallery-thumb service-photo ${i === 0 ? 'active' : ''}" style="background-image:url('${ladCssUrl(url)}');" data-url="${ladEscape(url)}"></div>`
   ).join('');
   thumbsMount.querySelectorAll('.gallery-thumb').forEach(thumb => thumb.addEventListener('click', () => {
     thumbsMount.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));

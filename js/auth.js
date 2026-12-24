@@ -42,6 +42,19 @@ async function ladLogout() {
   await ladSupabase.auth.signOut();
 }
 
+/* A dónde ir después de iniciar sesión (login.html?redirect=...). Solo se aceptan páginas de este mismo
+   sitio: si alguien arma un link con otra dirección (o con código), se ignora. */
+function ladSafeRedirect(value) {
+  if (!value) return null;
+  try {
+    const url = new URL(value, window.location.href);
+    if (!/^https?:$/.test(url.protocol) || url.origin !== window.location.origin) return null;
+    return url.href;
+  } catch (e) {
+    return null;
+  }
+}
+
 function ladAuthErrorMessage(error) {
   if (!error) return '';
   if (error.message === 'Invalid login credentials') return 'Email o contraseña incorrectos.';

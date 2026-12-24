@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pdogvswdhqioarkpppua.supabase.co https://www.afip.gob.ar; media-src 'self' blob: https://pdogvswdhqioarkpppua.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://pdogvswdhqioarkpppua.supabase.co wss://pdogvswdhqioarkpppua.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#14282F">
-<script src="/js/preview-gate.js"></script>
+<script src="/js/preview-gate.js?v=20261224"></script>
 <title>Carrito — Lad Flooring</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/img/logo-mark.svg">
@@ -110,12 +112,12 @@
 
 <div id="lad-footer"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-config.js"></script>
-<script src="js/products.js?v=20261215"></script>
-<script src="js/cart.js?v=20261215"></script>
-<script src="js/auth.js"></script>
-<script src="js/common.js?v=20261215"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="js/supabase-config.js?v=20261224"></script>
+<script src="js/products.js?v=20261224"></script>
+<script src="js/cart.js?v=20261224"></script>
+<script src="js/auth.js?v=20261224"></script>
+<script src="js/common.js?v=20261224"></script>
 <script>
   const shippingRates = {
     caba: { label: 'Envío CABA', price: 4500 },
@@ -164,29 +166,30 @@
     document.getElementById('cartItemsBody').innerHTML = cart.map((item, idx) => {
       const p = products[idx];
       if (!p) return '';
-      const v = item.variant ? item.variant.replace(/'/g, "\\'") : null;
-      const vArg = v ? `'${v}'` : 'null';
+      const idArg = ladJsArg(p.id);
+      const vArg = ladJsArg(item.variant || null);
+      const qty = Math.max(1, parseInt(item.qty) || 1);
       return `
         <tr>
-          <td class="cart-cell-remove"><button type="button" class="cart-row-remove" onclick="ladRemoveFromCart('${p.id}', ${vArg}); renderCart();" title="Quitar" aria-label="Quitar ${p.name}">✕</button></td>
+          <td class="cart-cell-remove"><button type="button" class="cart-row-remove" onclick="ladRemoveFromCart(${idArg}, ${vArg}); renderCart();" title="Quitar" aria-label="Quitar ${ladEscape(p.name)}">✕</button></td>
           <td class="cart-cell-product">
             <div class="cart-product-cell">
               <div class="ph ${ladImgClass(p.img)}" style="${ladImgBg(p.img)}"></div>
               <div>
-                <a href="producto.html?id=${p.id}">${p.name}</a>
-                ${item.variant ? `<div style="font-size:0.8rem;color:var(--muted);">${item.variant}</div>` : ''}
+                <a href="producto.html?id=${encodeURIComponent(p.id)}">${ladEscape(p.name)}</a>
+                ${item.variant ? `<div style="font-size:0.8rem;color:var(--muted);">${ladEscape(item.variant)}</div>` : ''}
               </div>
             </div>
           </td>
           <td class="cart-cell-price">${ladFormatPrice(p.price)}</td>
           <td class="cart-cell-qty">
             <div class="qty-box">
-              <button type="button" aria-label="Restar uno" onclick="ladUpdateQty('${p.id}', ${item.qty - 1}, ${vArg}); renderCart();">−</button>
-              <input type="text" value="${item.qty}" readonly aria-label="Cantidad">
-              <button type="button" aria-label="Sumar uno" onclick="ladUpdateQty('${p.id}', ${item.qty + 1}, ${vArg}); renderCart();">+</button>
+              <button type="button" aria-label="Restar uno" onclick="ladUpdateQty(${idArg}, ${qty - 1}, ${vArg}); renderCart();">−</button>
+              <input type="text" value="${qty}" readonly aria-label="Cantidad">
+              <button type="button" aria-label="Sumar uno" onclick="ladUpdateQty(${idArg}, ${qty + 1}, ${vArg}); renderCart();">+</button>
             </div>
           </td>
-          <td class="cart-cell-subtotal" style="font-weight:600;">${ladFormatPrice(p.price * item.qty)}</td>
+          <td class="cart-cell-subtotal" style="font-weight:600;">${ladFormatPrice(p.price * qty)}</td>
         </tr>`;
     }).join('');
 

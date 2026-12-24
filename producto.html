@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pdogvswdhqioarkpppua.supabase.co https://www.afip.gob.ar; media-src 'self' blob: https://pdogvswdhqioarkpppua.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://pdogvswdhqioarkpppua.supabase.co wss://pdogvswdhqioarkpppua.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#14282F">
-<script src="/js/preview-gate.js"></script>
+<script src="/js/preview-gate.js?v=20261224"></script>
 <title>Producto — Lad Flooring</title>
 <meta name="description" id="metaDescription" content="Productos Bona originales para el cuidado de pisos de madera.">
 <meta property="og:title" id="ogTitle" content="Producto — Lad Flooring">
@@ -47,12 +49,12 @@
 
 <div id="lad-footer"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-config.js"></script>
-<script src="js/products.js?v=20261215"></script>
-<script src="js/cart.js?v=20261215"></script>
-<script src="js/auth.js"></script>
-<script src="js/common.js?v=20261215"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="js/supabase-config.js?v=20261224"></script>
+<script src="js/products.js?v=20261224"></script>
+<script src="js/cart.js?v=20261224"></script>
+<script src="js/auth.js?v=20261224"></script>
+<script src="js/common.js?v=20261224"></script>
 <script>
 (async () => {
   const params = new URLSearchParams(window.location.search);
@@ -70,30 +72,30 @@
     <div style="margin:14px 0 20px;">
       <label style="display:block;font-size:0.85rem;margin-bottom:8px;color:var(--navy);">Elegí una opción</label>
       <div class="pill-options" id="variantOptions">
-        ${product.variantOptions.map((v, i) => `<button type="button" class="pill-option ${i === 0 ? 'selected' : ''}" data-variant="${v.replace(/"/g, '&quot;')}">${v}</button>`).join('')}
+        ${product.variantOptions.map((v, i) => `<button type="button" class="pill-option ${i === 0 ? 'selected' : ''}" data-variant="${ladEscape(v)}">${ladEscape(v)}</button>`).join('')}
       </div>
     </div>` : '';
 
   document.getElementById('productDetail').innerHTML = `
     <div>
       <div class="ph ${ladImgClass(product.img)}" id="mainImage" style="height:460px;border-radius:var(--radius-lg);${ladImgBg(product.img)}">
-        ${ladIsImageUrl(product.img) ? '' : `<span class="ph-tag">Foto: ${product.name.toLowerCase()}</span>`}
+        ${ladIsImageUrl(product.img) ? '' : `<span class="ph-tag">Foto: ${ladEscape(product.name.toLowerCase())}</span>`}
       </div>
       <div class="gallery-thumbs" id="galleryThumbs" style="display:none;"></div>
     </div>
     <div>
-      ${product.usageTier ? `<span class="badge badge-outline">${LAD_TIER_LABELS[product.usageTier] || product.usageTier}</span>` : ''}
-      <h1 style="margin-top:14px;">${product.name}</h1>
+      ${product.usageTier ? `<span class="badge badge-outline">${ladEscape(LAD_TIER_LABELS[product.usageTier] || product.usageTier)}</span>` : ''}
+      <h1 style="margin-top:14px;">${ladEscape(product.name)}</h1>
       ${ladIsConsultOnly(product) ? `
       <p class="price-consult" style="font-size:1.1rem;margin:14px 0;">Precio a consultar</p>
-      <p style="white-space:pre-line;">${product.description}</p>
+      <p style="white-space:pre-line;">${ladEscape(product.description)}</p>
       <p style="font-size:0.9rem;color:var(--muted);">El precio depende de la superficie, la colocación y la disponibilidad. Escribinos y te pasamos un presupuesto.</p>
       <div style="margin:24px 0;">${ladConsultButtonHTML(product, '')}</div>` : `
       <div style="margin:14px 0;">
         ${product.oldPrice ? `<span class="price-old">${ladFormatPrice(product.oldPrice)}</span>` : ''}
         <span class="price" style="font-size:1.6rem;">${ladFormatPrice(product.price)}</span>
       </div>
-      <p style="white-space:pre-line;">${product.description}</p>
+      <p style="white-space:pre-line;">${ladEscape(product.description)}</p>
       ${variantsHTML}
       <p style="font-size:0.88rem;color:${product.stock > 0 ? '#3d8a5c' : '#A94442'};">
         ${product.stock > 0 ? '✓ Disponible' : '✕ No disponible por el momento'}
@@ -122,7 +124,7 @@
     const galleryMount = document.getElementById('galleryThumbs');
     galleryMount.style.display = 'flex';
     galleryMount.innerHTML = galleryPhotos.map((g, i) => `
-      <div class="gallery-thumb ${i === 0 ? 'active' : ''}" style="background-image:url('${g.image_url.replace(/'/g, "%27")}');" data-url="${g.image_url}"></div>
+      <div class="gallery-thumb ${i === 0 ? 'active' : ''}" style="background-image:url('${ladCssUrl(g.image_url)}');" data-url="${ladEscape(g.image_url)}"></div>
     `).join('');
     galleryMount.querySelectorAll('.gallery-thumb').forEach(thumb => {
       thumb.addEventListener('click', () => {
@@ -130,7 +132,7 @@
         thumb.classList.add('active');
         const mainImg = document.getElementById('mainImage');
         mainImg.className = 'ph has-photo';
-        mainImg.style.backgroundImage = `url('${thumb.dataset.url}')`;
+        mainImg.style.backgroundImage = `url('${ladCssUrl(thumb.dataset.url)}')`;
       });
     });
   }

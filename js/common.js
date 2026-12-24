@@ -176,6 +176,20 @@ async function ladRenderLayout() {
 
 const LAD_TIER_LABELS = { interiores: 'Interiores', exteriores: 'Exteriores' };
 
+/* Todo texto que venga de la base, de un formulario o del navegador pasa por acá antes de ir a un
+   innerHTML: así, si alguien escribe código en su nombre o su email, se ve como texto y no se ejecuta. */
+function ladEscape(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+/* Lo mismo para un valor que va como argumento dentro de un onclick="..." (ya incluye las comillas) */
+function ladJsArg(v) {
+  return ladEscape(JSON.stringify(v ?? null));
+}
+/* URL de imagen dentro de style="background-image:url('...')" */
+function ladCssUrl(url) {
+  return String(url ?? '').replace(/['"()<>\\\s]/g, c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'));
+}
+
 /* Renderiza el texto de "Modo de uso" como lista: las líneas que ya arrancan
    con un número (pasos de un instructivo, ej "1. Limpiar...") van sin tilde,
    porque el número ya cumple esa función. El resto (encabezados, datos sueltos)
@@ -184,7 +198,7 @@ function ladRenderUsageList(text) {
   const lines = (text || '').split('\n').map(v => v.trim()).filter(Boolean);
   return `<ul class="includes-list">${lines.map(line => {
     const isNumbered = /^\d+[.)]/.test(line) || /^-\s/.test(line);
-    return `<li${isNumbered ? ' class="plain"' : ''}>${line}</li>`;
+    return `<li${isNumbered ? ' class="plain"' : ''}>${ladEscape(line)}</li>`;
   }).join('')}</ul>`;
 }
 
@@ -198,10 +212,10 @@ function ladIsVideoUrl(url) {
   return !!url && /\.(mp4|webm|mov|m4v)$/i.test(url.split('?')[0]);
 }
 function ladImgClass(img) {
-  return ladIsImageUrl(img) ? 'has-photo' : (img || 'ph-1');
+  return ladIsImageUrl(img) ? 'has-photo' : (/^ph-\d+$/.test(img || '') ? img : 'ph-1');
 }
 function ladImgBg(img) {
-  return ladIsImageUrl(img) ? `background-image:url('${img.replace(/'/g, "%27")}');` : '';
+  return ladIsImageUrl(img) ? `background-image:url('${ladCssUrl(img)}');` : '';
 }
 
 /* Suscripción al newsletter del footer — no requiere cuenta, cualquiera puede

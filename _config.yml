@@ -1,0 +1,6 @@
+# GitHub Pages: archivos del repositorio que no forman parte de la web y no se publican en ladflooring.com
+exclude:
+  - supabase
+  - google-sheets
+  - serve.ps1
+  - "fotos bd"

@@ -5,6 +5,13 @@
    Para publicar el sitio: poner LAD_PRIVATE_MODE = false.
    No es seguridad real (el código está a la vista en este archivo): sirve para que el público
    y los buscadores no vean ni compren nada hasta que esté todo listo. */
+/* Protección contra "clickjacking": si otra web mete esta página adentro de la suya (para que alguien
+   toque botones sin darse cuenta), no se muestra. Va siempre, también con el sitio publicado. */
+if (window.top !== window.self) {
+  document.documentElement.style.display = 'none';
+  try { window.top.location = window.self.location.href; } catch (e) {}
+}
+
 (function () {
   var LAD_PRIVATE_MODE = true;
   var CODE = 'lad-privado';

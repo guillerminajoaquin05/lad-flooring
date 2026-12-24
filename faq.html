@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pdogvswdhqioarkpppua.supabase.co https://www.afip.gob.ar; media-src 'self' blob: https://pdogvswdhqioarkpppua.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://pdogvswdhqioarkpppua.supabase.co wss://pdogvswdhqioarkpppua.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#14282F">
-<script src="/js/preview-gate.js"></script>
+<script src="/js/preview-gate.js?v=20261224"></script>
 <title>Preguntas Frecuentes — Lad Flooring</title>
 <meta name="description" content="Respuestas a las consultas más frecuentes sobre los servicios, envíos y compras de Lad Flooring.">
 <meta property="og:title" content="Preguntas Frecuentes — Lad Flooring">
@@ -77,20 +79,20 @@
 
 <div id="lad-footer"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-config.js"></script>
-<script src="js/products.js?v=20261215"></script>
-<script src="js/faqs.js"></script>
-<script src="js/cart.js?v=20261215"></script>
-<script src="js/auth.js"></script>
-<script src="js/common.js?v=20261215"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="js/supabase-config.js?v=20261224"></script>
+<script src="js/products.js?v=20261224"></script>
+<script src="js/faqs.js?v=20261224"></script>
+<script src="js/cart.js?v=20261224"></script>
+<script src="js/auth.js?v=20261224"></script>
+<script src="js/common.js?v=20261224"></script>
 <script>
 (async () => {
   const faqs = await ladGetFaqs();
   document.getElementById('faqList').innerHTML = faqs.map((f, i) => `
     <details class="faq-item" ${i === 0 ? 'open' : ''}>
-      <summary>${f.question}<span class="faq-icon">+</span></summary>
-      <div class="faq-body" style="white-space:pre-line;">${f.answer}</div>
+      <summary>${ladEscape(f.question)}<span class="faq-icon">+</span></summary>
+      <div class="faq-body" style="white-space:pre-line;">${ladEscape(f.answer)}</div>
     </details>
   `).join('');
 })();

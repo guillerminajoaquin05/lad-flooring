@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pdogvswdhqioarkpppua.supabase.co https://www.afip.gob.ar; media-src 'self' blob: https://pdogvswdhqioarkpppua.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://pdogvswdhqioarkpppua.supabase.co wss://pdogvswdhqioarkpppua.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#14282F">
-<script src="/js/preview-gate.js"></script>
+<script src="/js/preview-gate.js?v=20261224"></script>
 <title>Quiénes Somos — Lad Flooring</title>
 <meta name="description" content="Más de 20 años renovando pisos de madera en Buenos Aires. Conocé la historia de Lad Flooring y nuestros trabajos destacados.">
 <meta property="og:title" content="Quiénes Somos — Lad Flooring">
@@ -110,12 +112,12 @@
 
 <div id="lad-footer"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-config.js"></script>
-<script src="js/products.js?v=20261215"></script>
-<script src="js/cart.js?v=20261215"></script>
-<script src="js/auth.js"></script>
-<script src="js/common.js?v=20261215"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="js/supabase-config.js?v=20261224"></script>
+<script src="js/products.js?v=20261224"></script>
+<script src="js/cart.js?v=20261224"></script>
+<script src="js/auth.js?v=20261224"></script>
+<script src="js/common.js?v=20261224"></script>
 <script>
   /* Respaldo: se muestra solo si todavía no existe la tabla "projects" en Supabase
      (ver supabase/projects.sql). Los trabajos se editan desde el panel de admin. */
@@ -155,14 +157,14 @@
     document.getElementById('projectsGrid').innerHTML = PROJECTS.map((p, i) => {
       const cover = (p.images || [])[0];
       return `
-    <div class="card" style="cursor:pointer;" role="button" tabindex="0" aria-label="Ver fotos: ${p.title}" onclick="openProjectLightbox(${i})" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProjectLightbox(${i}); }">
-      <div class="card-img ph ${cover ? '' : 'ph-3'}" style="${cover ? `background-image:url('${cover.replace(/'/g, "%27")}');` : ''}">
-        ${cover ? '' : `<span class="ph-tag">Foto: ${p.title.toLowerCase()}</span>`}
+    <div class="card" style="cursor:pointer;" role="button" tabindex="0" aria-label="Ver fotos: ${ladEscape(p.title)}" onclick="openProjectLightbox(${i})" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProjectLightbox(${i}); }">
+      <div class="card-img ph ${cover ? '' : 'ph-3'}" style="${cover ? `background-image:url('${ladCssUrl(cover)}');` : ''}">
+        ${cover ? '' : `<span class="ph-tag">Foto: ${ladEscape(p.title.toLowerCase())}</span>`}
       </div>
       <div class="card-body">
-        ${p.wood ? `<span class="badge badge-outline">${p.wood}</span>` : ''}
-        <h3 style="margin-top:10px;">${p.title}</h3>
-        <p>${p.description}</p>
+        ${p.wood ? `<span class="badge badge-outline">${ladEscape(p.wood)}</span>` : ''}
+        <h3 style="margin-top:10px;">${ladEscape(p.title)}</h3>
+        <p>${ladEscape(p.description)}</p>
       </div>
     </div>`;
     }).join('');
@@ -196,7 +198,7 @@
     if (p.images.length > 1) {
       thumbsWrap.style.display = 'flex';
       thumbsWrap.innerHTML = p.images.map((url, idx) => `
-        <div class="gallery-thumb ${idx === 0 ? 'active' : ''}" style="background-image:url('${url.replace(/'/g, "%27")}');" data-url="${url}"></div>
+        <div class="gallery-thumb ${idx === 0 ? 'active' : ''}" style="background-image:url('${ladCssUrl(url)}');" data-url="${ladEscape(url)}"></div>
       `).join('');
       thumbsWrap.querySelectorAll('.gallery-thumb').forEach(thumb => {
         thumb.addEventListener('click', () => {

@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pdogvswdhqioarkpppua.supabase.co https://www.afip.gob.ar; media-src 'self' blob: https://pdogvswdhqioarkpppua.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://pdogvswdhqioarkpppua.supabase.co wss://pdogvswdhqioarkpppua.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#14282F">
-<script src="/js/preview-gate.js"></script>
+<script src="/js/preview-gate.js?v=20261224"></script>
 <title>Servicios — Lad Flooring</title>
 <meta name="description" content="Servicios de pisos de madera: colocación, pulido e hidrolaqueado, pisos exteriores y pisos deportivos. Presupuesto sin cargo.">
 <meta property="og:title" content="Servicios — Lad Flooring">
@@ -65,13 +67,13 @@
 
 <div id="lad-footer"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-config.js"></script>
-<script src="js/products.js?v=20261215"></script>
-<script src="js/services.js?v=20260928b"></script>
-<script src="js/cart.js?v=20261215"></script>
-<script src="js/auth.js"></script>
-<script src="js/common.js?v=20261215"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="js/supabase-config.js?v=20261224"></script>
+<script src="js/products.js?v=20261224"></script>
+<script src="js/services.js?v=20261224"></script>
+<script src="js/cart.js?v=20261224"></script>
+<script src="js/auth.js?v=20261224"></script>
+<script src="js/common.js?v=20261224"></script>
 <script>
   function childrenOf(id) {
     return allServices.filter(s => s.parentId === id);
@@ -80,17 +82,17 @@
   function serviceCardHTML(s) {
     const modulo = encodeURIComponent(s.categories.includes('Outdoors') ? 'Exteriores / Decks' : (s.categories[0] || ''));
     const kids = childrenOf(s.id).length;
-    const href = kids ? `servicios.html?padre=${encodeURIComponent(s.id)}` : `servicio.html?id=${s.id}`;
+    const href = kids ? `servicios.html?padre=${encodeURIComponent(s.id)}` : `servicio.html?id=${encodeURIComponent(s.id)}`;
     return `
       <div class="scard">
         <a href="${href}" class="scard-tile">
           <div class="scard-photo ph ${ladImgClass(s.img)}" style="${ladImgBg(s.img)}"></div>
-          ${s.categories.length ? `<div class="scard-tags">${s.categories.map(c => `<span>${ladServiceCategoryLabel(c)}</span>`).join('')}</div>` : ''}
+          ${s.categories.length ? `<div class="scard-tags">${s.categories.map(c => `<span>${ladEscape(ladServiceCategoryLabel(c))}</span>`).join('')}</div>` : ''}
           ${kids ? `<span class="scard-count">${kids === 1 ? '1 opción' : kids + ' opciones'}</span>` : ''}
         </a>
         <div class="scard-info">
-          <h3><a href="${href}">${s.name}</a></h3>
-          <p>${s.shortDescription}</p>
+          <h3><a href="${href}">${ladEscape(s.name)}</a></h3>
+          <p>${ladEscape(s.shortDescription)}</p>
           <div class="scard-actions">
             ${kids
               ? `<a href="${href}" class="scard-more">Ver las opciones →</a>
@@ -149,7 +151,7 @@
       document.getElementById('groupDesc').textContent = padre.description || padre.shortDescription || '';
       const modulo = encodeURIComponent(padre.categories.includes('Outdoors') ? 'Exteriores / Decks' : (padre.categories[0] || ''));
       document.getElementById('groupExtra').innerHTML = `
-        ${padre.includes.length ? `<h4>¿Qué incluye?</h4><ul class="includes-list">${padre.includes.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}
+        ${padre.includes.length ? `<h4>¿Qué incluye?</h4><ul class="includes-list">${padre.includes.map(i => `<li>${ladEscape(i)}</li>`).join('')}</ul>` : ''}
         ${padre.usageInfo && padre.usageInfo.trim() ? `<h4>Información adicional</h4>${ladRenderUsageList(padre.usageInfo)}` : ''}
         <a href="cotizacion.html?modulo=${modulo}" class="btn btn-primary" style="margin-top:12px;">Solicitar cotización</a>`;
       if (padre.parentId) document.getElementById('groupBack').href = `servicios.html?padre=${encodeURIComponent(padre.parentId)}`;

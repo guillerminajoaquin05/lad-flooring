@@ -91,24 +91,24 @@ function ladProductCardHTML(p) {
   const url = `producto.html?id=${encodeURIComponent(p.id)}`;
   const tier = p.usageTier && typeof LAD_TIER_LABELS !== 'undefined' ? LAD_TIER_LABELS[p.usageTier] || p.usageTier : '';
   const tag = [LAD_LINE_LABELS[p.line], tier].filter(Boolean).join(' · ');
-  const alt = String(p.name || '').replace(/"/g, '&quot;');
+  const alt = ladEscape(p.name);
   const media = ladIsImageUrl(p.img)
-    ? `<img src="${p.img}" alt="${alt}" loading="lazy">`
-    : `<div class="pcard-ph ph ${p.img || 'ph-1'}"></div>`;
+    ? `<img src="${ladEscape(p.img)}" alt="${alt}" loading="lazy">`
+    : `<div class="pcard-ph ph ${ladImgClass(p.img)}"></div>`;
   let action;
   if (ladIsConsultOnly(p)) {
     action = `<span class="price-consult">Precio a consultar</span>${ladConsultButtonHTML(p)}`;
   } else {
     const price = `<span>${p.oldPrice ? `<span class="price-old">${ladFormatPrice(p.oldPrice)}</span>` : ''}<span class="price">${ladFormatPrice(p.price)}</span></span>`;
     action = price + (p.stock > 0
-      ? `<button type="button" class="pcard-add" aria-label="Agregar ${alt} al carrito" title="Agregar al carrito" onclick="ladAddToCart('${p.id}'); ladCardAdded(this);">${LAD_CART_ICON}</button>`
+      ? `<button type="button" class="pcard-add" aria-label="Agregar ${alt} al carrito" title="Agregar al carrito" onclick="ladAddToCart(${ladJsArg(p.id)}); ladCardAdded(this);">${LAD_CART_ICON}</button>`
       : `<span class="pcard-na">No disponible</span>`);
   }
   return `
     <div class="pcard">
-      <a href="${url}" class="pcard-tile">${tag ? `<span class="pcard-tag">${tag}</span>` : ''}${media}</a>
+      <a href="${url}" class="pcard-tile">${tag ? `<span class="pcard-tag">${ladEscape(tag)}</span>` : ''}${media}</a>
       <div class="pcard-info">
-        <h3><a href="${url}">${p.name}</a></h3>
+        <h3><a href="${url}">${alt}</a></h3>
         <div class="pcard-row">${action}</div>
       </div>
     </div>`;

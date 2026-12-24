@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="/js/preview-gate.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pdogvswdhqioarkpppua.supabase.co https://www.afip.gob.ar; media-src 'self' blob: https://pdogvswdhqioarkpppua.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://pdogvswdhqioarkpppua.supabase.co wss://pdogvswdhqioarkpppua.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="/js/preview-gate.js?v=20261224"></script>
 <title>Panel de Administración — Lad Flooring</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/img/logo-mark.svg">
@@ -652,14 +654,14 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-config.js"></script>
-<script src="js/products.js?v=20261215"></script>
-<script src="js/services.js?v=20260928b"></script>
-<script src="js/faqs.js"></script>
-<script src="js/cart.js?v=20261215"></script>
-<script src="js/auth.js"></script>
-<script src="js/common.js?v=20261215"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="js/supabase-config.js?v=20261224"></script>
+<script src="js/products.js?v=20261224"></script>
+<script src="js/services.js?v=20261224"></script>
+<script src="js/faqs.js?v=20261224"></script>
+<script src="js/cart.js?v=20261224"></script>
+<script src="js/auth.js?v=20261224"></script>
+<script src="js/common.js?v=20261224"></script>
 <script>
   function ladSlugify(text) {
     return text.toLowerCase()
@@ -753,9 +755,9 @@
   /* Miniatura de la galería en el admin: foto de fondo, o el primer cuadro del video con un ▶ encima. */
   function ladGalleryThumbInner(url, isVideo) {
     return isVideo
-      ? `<video src="${url}#t=0.5" muted preload="metadata" playsinline style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border);display:block;background:var(--navy-deep);"></video>
+      ? `<video src="${ladEscape(url)}#t=0.5" muted preload="metadata" playsinline style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border);display:block;background:var(--navy-deep);"></video>
          <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;text-shadow:0 1px 4px rgba(0,0,0,0.6);pointer-events:none;">▶</span>`
-      : `<div class="ph has-photo" style="width:100%;height:100%;border-radius:var(--radius-sm);border:1px solid var(--border);background-image:url('${url.replace(/'/g, "%27")}');"></div>`;
+      : `<div class="ph has-photo" style="width:100%;height:100%;border-radius:var(--radius-sm);border:1px solid var(--border);background-image:url('${ladCssUrl(url)}');"></div>`;
   }
 
   function ladWireGalleryField({ table, idField, fileInputId, thumbsId, msgId, storagePrefix }) {
@@ -771,7 +773,7 @@
       document.getElementById(thumbsId).innerHTML = images.map(img => `
         <div style="position:relative;width:56px;height:56px;">
           ${ladGalleryThumbInner(img.image_url, ladIsVideoUrl(img.image_url))}
-          <button type="button" title="Eliminar" data-img-id="${img.id}" data-img-url="${img.image_url}" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#A94442;color:#fff;border:none;cursor:pointer;font-size:0.7rem;line-height:1;padding:0;">✕</button>
+          <button type="button" title="Eliminar" data-img-id="${img.id}" data-img-url="${ladEscape(img.image_url)}" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#A94442;color:#fff;border:none;cursor:pointer;font-size:0.7rem;line-height:1;padding:0;">✕</button>
         </div>
       `).join('');
       document.getElementById(thumbsId).querySelectorAll('button[data-img-id]').forEach(btn => {
@@ -879,17 +881,17 @@
     document.getElementById('adminTbody').innerHTML = adminProducts.map(p => `
       <tr>
         <td><div class="admin-thumb ph ${ladImgClass(p.img)}" style="${ladImgBg(p.img)}"></div></td>
-        <td>${p.name}</td>
+        <td>${ladEscape(p.name)}</td>
         <td>${p.line === 'bona' ? 'Línea Bona' : 'Pisos Flotantes'}</td>
         <td>${ladIsConsultOnly(p) ? 'A consultar' : ladFormatPrice(p.price)}</td>
         <td>${ladIsConsultOnly(p) ? '—' : (p.stock > 0 ? 'Sí' : '<span style="color:#A94442;">No</span>')}</td>
         <td><span class="status-dot ${p.hidden ? 'hidden-status' : ''}">${p.hidden ? 'Oculto' : 'Visible'}</span></td>
         <td>
           <div class="row-actions">
-            <button onclick="editProduct('${p.id}')">Editar</button>
-            <button onclick="toggleHidden('${p.id}')">${p.hidden ? 'Mostrar' : 'Ocultar'}</button>
-            <button onclick="viewBuyers('${p.id}', '${p.name.replace(/'/g, "\\'")}')">Compradores</button>
-            <button onclick="deleteProduct('${p.id}')" style="color:#A94442;">Eliminar</button>
+            <button onclick="editProduct(${ladJsArg(p.id)})">Editar</button>
+            <button onclick="toggleHidden(${ladJsArg(p.id)})">${p.hidden ? 'Mostrar' : 'Ocultar'}</button>
+            <button onclick="viewBuyers(${ladJsArg(p.id)}, ${ladJsArg(p.name)})">Compradores</button>
+            <button onclick="deleteProduct(${ladJsArg(p.id)})" style="color:#A94442;">Eliminar</button>
           </div>
         </td>
       </tr>
@@ -985,7 +987,7 @@
     }
     list.innerHTML = data.map(row => `
       <div class="buyer-row">
-        <span><strong>${row.orders.nombre} ${row.orders.apellido}</strong><br><span style="color:#8199a3;">${row.orders.email}</span></span>
+        <span><strong>${ladEscape(row.orders.nombre)} ${ladEscape(row.orders.apellido)}</strong><br><span style="color:#8199a3;">${ladEscape(row.orders.email)}</span></span>
         <span style="text-align:right;">Cant: ${row.qty}<br><span style="color:#8199a3;">${new Date(row.orders.created_at).toLocaleDateString('es-AR')}</span></span>
       </div>
     `).join('');
@@ -1076,12 +1078,12 @@
       return `
         <tr>
           <td>#${o.id}</td>
-          <td>${o.nombre} ${o.apellido}<br><span style="color:#8199a3;font-size:0.8rem;">${o.email}</span></td>
+          <td>${ladEscape(o.nombre)} ${ladEscape(o.apellido)}<br><span style="color:#8199a3;font-size:0.8rem;">${ladEscape(o.email)}</span></td>
           <td>${new Date(o.created_at).toLocaleDateString('es-AR')}</td>
           <td>${ladFormatPrice(o.total)}</td>
           <td>
             ${o.payment_method === 'mp' ? 'Mercado Pago' : 'Transferencia'}<br>
-            <span style="color:${payColor};font-size:0.8rem;">${PAY_STATUS_LABELS[o.payment_status] || o.payment_status}</span>
+            <span style="color:${payColor};font-size:0.8rem;">${ladEscape(PAY_STATUS_LABELS[o.payment_status] || o.payment_status)}</span>
           </td>
           <td>
             <select onchange="updateOrderStatus('${o.id}', this.value)" style="font-family:var(--font-serif);padding:6px 8px;border-radius:var(--radius-sm);border:1px solid var(--border);">
@@ -1289,7 +1291,7 @@
     const whatsapp = 'https://wa.me/' + String(order.telefono || '').replace(/\D/g, '').replace(/^0/, '').replace(/^(?!54)/, '549');
     const row = (label, value) => `<div class="buyer-row"><span style="color:#8199a3;">${label}</span><span style="text-align:right;">${value}</span></div>`;
     document.getElementById('buyersList').innerHTML = `
-      <p style="font-size:0.82rem;color:#8199a3;margin-top:0;">${new Date(order.created_at).toLocaleString('es-AR')} · ${order.payment_method === 'mp' ? 'Mercado Pago' : 'Transferencia'} (${PAY_STATUS_LABELS[order.payment_status] || order.payment_status})</p>
+      <p style="font-size:0.82rem;color:#8199a3;margin-top:0;">${new Date(order.created_at).toLocaleString('es-AR')} · ${order.payment_method === 'mp' ? 'Mercado Pago' : 'Transferencia'} (${ladEscape(PAY_STATUS_LABELS[order.payment_status] || order.payment_status)})</p>
       <h4 style="margin:16px 0 4px;">Entrega</h4>
       ${row('Cliente', `${ladEscape(order.nombre)} ${ladEscape(order.apellido)}`)}
       ${row('Teléfono', `${ladEscape(order.telefono)}${order.telefono ? ` · <a href="${whatsapp}" target="_blank" rel="noopener" style="color:var(--gold);">WhatsApp</a>` : ''}`)}
@@ -1330,14 +1332,14 @@
     document.getElementById('adminServicesTbody').innerHTML = adminServices.map(s => `
       <tr>
         <td><div class="admin-thumb ph ${ladImgClass(s.img)}" style="${ladImgBg(s.img)}"></div></td>
-        <td>${s.name}${s.parentId ? `<div style="font-size:0.78rem;color:#8199a3;">dentro de: ${(adminServices.find(p => p.id === s.parentId) || {}).name || '—'}</div>` : ''}</td>
-        <td>${(s.categories || []).map(ladServiceCategoryLabel).join(', ') || '—'}</td>
+        <td>${ladEscape(s.name)}${s.parentId ? `<div style="font-size:0.78rem;color:#8199a3;">dentro de: ${ladEscape((adminServices.find(p => p.id === s.parentId) || {}).name || '—')}</div>` : ''}</td>
+        <td>${ladEscape((s.categories || []).map(ladServiceCategoryLabel).join(', ') || '—')}</td>
         <td><span class="status-dot ${s.hidden ? 'hidden-status' : ''}">${s.hidden ? 'Oculto' : 'Visible'}</span></td>
         <td>
           <div class="row-actions">
-            <button onclick="editService('${s.id}')">Editar</button>
-            <button onclick="toggleServiceHidden('${s.id}')">${s.hidden ? 'Mostrar' : 'Ocultar'}</button>
-            <button onclick="deleteService('${s.id}')" style="color:#A94442;">Eliminar</button>
+            <button onclick="editService(${ladJsArg(s.id)})">Editar</button>
+            <button onclick="toggleServiceHidden(${ladJsArg(s.id)})">${s.hidden ? 'Mostrar' : 'Ocultar'}</button>
+            <button onclick="deleteService(${ladJsArg(s.id)})" style="color:#A94442;">Eliminar</button>
           </div>
         </td>
       </tr>
@@ -1367,7 +1369,7 @@
     const sel = document.getElementById('sParent');
     sel.innerHTML = '<option value="">Ninguna (tarjeta principal)</option>' +
       adminServices.filter(s => !blocked.has(s.id))
-        .map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        .map(s => `<option value="${ladEscape(s.id)}">${ladEscape(s.name)}</option>`).join('');
     sel.value = selectedId || '';
   }
 
@@ -1699,9 +1701,6 @@
   const QUOTE_ETAPA_LABELS = { 'obra-en-curso': 'Obra en curso', 'a-refaccionar': 'A refaccionar', 'desde-cero': 'Proyecto desde cero' };
   let adminQuotes = [];
 
-  function ladEscape(s) {
-    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
 
   async function loadAdminQuotes() {
     const { data, error } = await ladSupabase
@@ -1878,9 +1877,9 @@
   function renderAdminProjectsTable() {
     document.getElementById('adminProjectsTbody').innerHTML = adminProjects.map(p => `
       <tr>
-        <td><div class="admin-thumb ph ${p.images[0] ? 'has-photo' : 'ph-3'}" style="${p.images[0] ? `background-image:url('${p.images[0].replace(/'/g, "%27")}');background-size:cover;background-position:center;` : ''}"></div></td>
+        <td><div class="admin-thumb ph ${p.images[0] ? 'has-photo' : 'ph-3'}" style="${p.images[0] ? `background-image:url('${ladCssUrl(p.images[0])}');background-size:cover;background-position:center;` : ''}"></div></td>
         <td>${p.sort_order}</td>
-        <td>${p.title}${p.wood ? `<div style="font-size:0.78rem;color:#8199a3;">${p.wood}</div>` : ''}${p.details ? '<div style="font-size:0.78rem;color:#8199a3;">con texto largo</div>' : ''}</td>
+        <td>${ladEscape(p.title)}${p.wood ? `<div style="font-size:0.78rem;color:#8199a3;">${ladEscape(p.wood)}</div>` : ''}${p.details ? '<div style="font-size:0.78rem;color:#8199a3;">con texto largo</div>' : ''}</td>
         <td>${p.images.length}</td>
         <td><span class="status-dot ${p.hidden ? 'hidden-status' : ''}">${p.hidden ? 'Oculto' : 'Visible'}</span></td>
         <td>
@@ -1897,7 +1896,7 @@
   function renderProjectImages() {
     document.getElementById('tImagesThumbs').innerHTML = projectImages.map((url, i) => `
       <div style="position:relative;width:72px;">
-        <div class="ph has-photo" style="width:72px;height:72px;border-radius:var(--radius-sm);border:${i === 0 ? '2px solid var(--gold)' : '1px solid var(--border)'};background-image:url('${url.replace(/'/g, "%27")}');background-size:cover;background-position:center;"></div>
+        <div class="ph has-photo" style="width:72px;height:72px;border-radius:var(--radius-sm);border:${i === 0 ? '2px solid var(--gold)' : '1px solid var(--border)'};background-image:url('${ladCssUrl(url)}');background-size:cover;background-position:center;"></div>
         <button type="button" title="Quitar" data-remove="${i}" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#A94442;color:#fff;border:none;cursor:pointer;font-size:0.7rem;line-height:1;padding:0;">✕</button>
         <div style="font-size:0.7rem;text-align:center;margin-top:4px;color:#8199a3;">
           ${i === 0 ? 'Portada' : `<button type="button" data-left="${i}" title="Mover hacia adelante" style="border:1px solid var(--border);background:var(--white);border-radius:10px;cursor:pointer;padding:0 8px;">←</button>`}
@@ -2021,7 +2020,7 @@
     document.getElementById('adminFaqsTbody').innerHTML = adminFaqs.map(f => `
       <tr>
         <td>${f.sortOrder}</td>
-        <td>${f.question}</td>
+        <td>${ladEscape(f.question)}</td>
         <td><span class="status-dot ${f.hidden ? 'hidden-status' : ''}">${f.hidden ? 'Oculta' : 'Visible'}</span></td>
         <td>
           <div class="row-actions">
@@ -2110,7 +2109,7 @@
     document.getElementById('adminSuscriptoresTbody').innerHTML = adminSuscriptores.length
       ? adminSuscriptores.map(s => `
         <tr>
-          <td>${s.email}</td>
+          <td>${ladEscape(s.email)}</td>
           <td>${new Date(s.created_at).toLocaleDateString('es-AR')}</td>
           <td>
             <div class="row-actions">
@@ -2212,7 +2211,7 @@
     document.getElementById('adminNewsletterSendsTbody').innerHTML = adminNewsletterSends.length
       ? adminNewsletterSends.map(s => `
         <tr style="cursor:pointer;" onclick="openNewsletterSendModal('${s.id}')">
-          <td>${s.subject}</td>
+          <td>${ladEscape(s.subject)}</td>
           <td>${new Date(s.created_at).toLocaleString('es-AR')}</td>
           <td>${s.sent_count} / ${s.recipient_count}</td>
         </tr>
@@ -2236,7 +2235,8 @@
   document.getElementById('btnExportSuscriptores').addEventListener('click', () => {
     if (adminSuscriptores.length === 0) { alert('Todavía no hay suscriptores para exportar.'); return; }
     const rows = [['email', 'suscripto_desde'], ...adminSuscriptores.map(s => [s.email, s.created_at])];
-    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    // Un valor que empieza con = + - @ Excel lo tomaría como fórmula: con el apóstrofo queda como texto
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

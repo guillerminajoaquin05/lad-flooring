@@ -1,3 +1,11 @@
 .DS_Store
 Thumbs.db
 *.log
+
+# Claves y datos privados: nunca se suben
+.env
+.env.*
+*.pem
+*.key
+*.csv
+*.xlsx

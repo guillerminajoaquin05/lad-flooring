@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pdogvswdhqioarkpppua.supabase.co https://www.afip.gob.ar; media-src 'self' blob: https://pdogvswdhqioarkpppua.supabase.co; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://pdogvswdhqioarkpppua.supabase.co wss://pdogvswdhqioarkpppua.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#14282F">
-<script src="/js/preview-gate.js"></script>
+<script src="/js/preview-gate.js?v=20261224"></script>
 <title>Iniciar sesión — Lad Flooring</title>
 <meta name="description" content="Iniciá sesión en tu cuenta de Lad Flooring para seguir tus pedidos y compras.">
 <link rel="icon" href="assets/img/logo-mark.svg">
@@ -83,16 +85,16 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-config.js"></script>
-<script src="js/auth.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="js/supabase-config.js?v=20261224"></script>
+<script src="js/auth.js?v=20261224"></script>
 <script>
 const viewLogin = document.getElementById('viewLogin');
 const viewRecuperar = document.getElementById('viewRecuperar');
 const viewConfirm = document.getElementById('viewConfirm');
 
 // Si venimos del carrito (checkout), mostramos el stepper y mantenemos el redirect
-const redirectTo = new URLSearchParams(window.location.search).get('redirect');
+const redirectTo = ladSafeRedirect(new URLSearchParams(window.location.search).get('redirect'));
 if (redirectTo) {
   document.getElementById('checkoutStepperMount').innerHTML = ladCheckoutStepperHTML(1);
   document.getElementById('linkRegistrate').href = 'registro.html?redirect=' + encodeURIComponent(redirectTo);
@@ -106,7 +108,7 @@ document.getElementById('btnGoogleLogin').addEventListener('click', async () => 
   await ladSupabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1) + (redirectTo || 'usuario.html')
+      redirectTo: redirectTo || new URL('usuario.html', window.location.href).href
     }
   });
 });
