@@ -10,7 +10,7 @@
 //   SHEETS_SECRET       una clave cualquiera; la misma va en el Apps Script y en el header
 //                       "x-sync-secret" del Database Webhook, así nadie más puede escribir en la planilla
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.121.0';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -32,7 +32,14 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
+// Un texto que empieza con = + - @ la planilla lo ejecutaría como fórmula (alguien podría ponerlo como nombre
+// para robar datos de la planilla): con un apóstrofo adelante queda como texto común.
+function asText(v: unknown) {
+  return typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+}
+
 async function sendToSheet(payload: Record<string, unknown>) {
+  if (payload.row) payload.row = Object.fromEntries(Object.entries(payload.row).map(([k, v]) => [k, asText(v)]));
   const res = await fetch(SHEETS_WEBHOOK_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

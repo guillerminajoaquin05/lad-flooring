@@ -6,15 +6,26 @@
 // recalculan todos los montos a partir de datos de confianza, igual que en
 // create-mp-preference.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.121.0';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
+// Solo la web de Lad Flooring puede usar esta función desde un navegador (y la copia local, para probar)
+const ALLOWED_ORIGINS = ['https://ladflooring.com', 'https://www.ladflooring.com', 'http://localhost:5500', 'http://127.0.0.1:5500'];
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Vary': 'Origin',
 };
+function siteOrigin(req: Request) {
+  const origin = req.headers.get('origin') ?? '';
+  return ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+}
+function withCors(req: Request, res: Response) {
+  res.headers.set('Access-Control-Allow-Origin', siteOrigin(req));
+  return res;
+}
 
 /* El envío lo calcula la función quote-shipping (Correo Argentino en vivo, o la tarifa fija por zona
    si Correo no está conectado o no responde). Es la misma cuenta que le mostramos al comprador en el
@@ -22,7 +33,7 @@ const corsHeaders = {
 async function quoteShipping(items: any[], shippingInfo: any): Promise<{ price: number; label: string } | { error: string }> {
   const res = await fetch(`${SUPABASE_URL}/functions/v1/quote-shipping`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       items: items.map((i: any) => ({ id: i.id, qty: i.qty })),
       postalCode: shippingInfo?.codigoPostal,
@@ -47,7 +58,38 @@ function json(body: unknown, status = 200) {
   });
 }
 
-Deno.serve(async (req) => {
+const MAX_LINES = 30;      // renglones distintos por pedido
+const MAX_QTY = 100;       // unidades por renglón
+const ORDERS_PER_HOUR = 10; // pedidos por cuenta
+
+// Datos de entrega: se limpian y se controlan acá, no alcanza con lo que valida la página
+function cleanShipping(raw: any): { data: Record<string, string> } | { error: string } {
+  const fields: [string, string, number, boolean][] = [
+    ['nombre', 'el nombre', 80, true], ['apellido', 'el apellido', 80, true], ['email', 'el email', 160, true],
+    ['telefono', 'el teléfono', 40, true], ['direccion', 'la dirección', 160, true], ['depto', 'el piso o depto', 60, false],
+    ['localidad', 'la localidad', 100, true], ['provincia', 'la provincia', 60, true],
+    ['codigoPostal', 'el código postal', 12, true], ['notas', 'las notas', 1000, false],
+  ];
+  const data: Record<string, string> = {};
+  for (const [key, label, max, required] of fields) {
+    const value = String(raw?.[key] ?? '').replace(/[\u0000-\u0009\u000B-\u001F\u007F]+/g, ' ').trim();
+    if (required && !value) return { error: `Falta ${label}` };
+    if (value.length > max) return { error: `Revisá ${label}: es demasiado largo` };
+    data[key] = key === 'notas' ? value : value.replace(/\s+/g, ' ');
+  }
+  if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(data.email)) return { error: 'El email no es válido' };
+  if (!/\d{4}/.test(data.codigoPostal)) return { error: 'El código postal no es válido' };
+  return { data };
+}
+
+// Los renglones del carrito: solo interesan el id, la cantidad y la opción elegida
+function cleanItems(raw: any): { id: string; qty: number; variant: string | null }[] | null {
+  if (!Array.isArray(raw) || !raw.length || raw.length > MAX_LINES) return null;
+  const items = raw.map((i: any) => ({ id: String(i?.id ?? ''), qty: i?.qty, variant: i?.variant ? String(i.variant) : null }));
+  return items.every((i) => i.id && i.id.length <= 120 && Number.isInteger(i.qty) && i.qty > 0 && i.qty <= MAX_QTY) ? items : null;
+}
+
+async function handle(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -63,23 +105,35 @@ Deno.serve(async (req) => {
     const user = userData.user;
 
     const body = await req.json();
-    const { items, shippingInfo } = body;
+    const items = cleanItems(body?.items);
+    if (!items) return json({ error: 'Revisá el carrito: está vacío o tiene cantidades inválidas' }, 400);
+    const clean = cleanShipping(body?.shippingInfo);
+    if ('error' in clean) return json({ error: clean.error }, 400);
+    const shippingInfo = clean.data;
 
-    if (!items || items.length === 0) return json({ error: 'El carrito está vacío' }, 400);
+    // El pedido lo escribe el servidor (service_role): los usuarios no tienen permiso para crear ni tocar pedidos
+    const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const { data: allowed, error: limitError } = await admin.rpc('lad_rate_limit', {
+      p_bucket: 'pedido', p_key: user.id, p_max: ORDERS_PER_HOUR, p_seconds: 3600,
+    });
+    if (limitError) console.error('No se pudo controlar el límite de pedidos:', limitError.message);
+    if (allowed === false) return json({ error: 'Hiciste muchos pedidos seguidos. Esperá un rato y probá de nuevo.' }, 429);
 
     const productIds = [...new Set(items.map((i: any) => i.id))];
     const { data: dbProducts, error: productsError } = await supabase
       .from('products')
-      .select('id, name, price, line, stock')
+      .select('id, name, price, line, stock, hidden, variant_options')
       .in('id', productIds);
     if (productsError) throw productsError;
 
     const productById = new Map(dbProducts.map((p: any) => [p.id, p]));
     for (const i of items) {
-      if (!productById.has(i.id)) return json({ error: `Producto no encontrado: ${i.id}` }, 400);
+      if (!productById.has(i.id) || productById.get(i.id)!.hidden) return json({ error: 'Uno de los productos ya no está disponible' }, 400);
       // Los pisos se venden por consulta (precio variable), no por el carrito
       if (productById.get(i.id)!.line === 'flotantes') return json({ error: `${productById.get(i.id)!.name} se vende por consulta` }, 400);
-      if (!Number.isInteger(i.qty) || i.qty <= 0) return json({ error: 'Cantidad inválida' }, 400);
+      // La opción (color, medida) tiene que ser una de las que tiene cargadas el producto
+      const options = String(productById.get(i.id)!.variant_options || '').split('\n').map((v) => v.trim()).filter(Boolean);
+      if (i.variant && !options.includes(i.variant)) return json({ error: `La opción elegida de ${productById.get(i.id)!.name} ya no está disponible` }, 400);
     }
 
     // Stock suficiente (sumando las variantes del mismo producto). Se descuenta recién al aprobarse el pago.
@@ -105,7 +159,7 @@ Deno.serve(async (req) => {
 
     const total = subtotal + shippingCost;
 
-    const { data: order, error: orderError } = await supabase
+    const { data: order, error: orderError } = await admin
       .from('orders')
       .insert({
         user_id: user.id,
@@ -141,14 +195,17 @@ Deno.serve(async (req) => {
       unit_price: i.price,
       variant: i.variant,
     }));
-    const { error: itemsError } = await supabase.from('order_items').insert(orderItems);
-    if (itemsError) throw itemsError;
+    const { error: itemsError } = await admin.from('order_items').insert(orderItems);
+    if (itemsError) {
+      await admin.from('orders').delete().eq('id', order.id);  // no dejamos un pedido sin productos
+      throw itemsError;
+    }
 
     // Email de confirmación al cliente y aviso a Lad Flooring (hay una transferencia para revisar).
     // No bloquean la respuesta, pero waitUntil evita que se corten cuando la función termina.
     const notify = (fn: string) => fetch(`${SUPABASE_URL}/functions/v1/${fn}`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId: order.id }),
     }).catch((e) => console.error(`Error invocando ${fn}:`, e));
     runInBackground(Promise.all([notify('send-order-confirmation'), notify('notify-new-order')]));
@@ -156,6 +213,8 @@ Deno.serve(async (req) => {
     return json({ ok: true, orderId: order.id });
   } catch (err) {
     console.error(err);
-    return json({ error: err.message }, 500);
+    return json({ error: 'No pudimos procesar el pedido. Probá de nuevo en unos minutos.' }, 500);
   }
-});
+}
+
+Deno.serve(async (req) => withCors(req, await handle(req)));

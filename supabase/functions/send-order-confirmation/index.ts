@@ -1,18 +1,21 @@
 // Edge Function: send-order-confirmation
 // Manda un email de confirmación al cliente apenas se crea un pedido
 // (tanto para transferencia como para Mercado Pago).
+// Solo la pueden llamar create-order y create-mp-preference: si no, cualquiera podría hacer que se manden
+// emails repetidos a los clientes con solo adivinar números de pedido.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.121.0';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const FROM_EMAIL = Deno.env.get('ORDERS_FROM_EMAIL') || 'Lad Flooring <onboarding@resend.dev>';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const corsHeaders = {};
+
+function esc(s: unknown) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+}
 
 function formatPrice(n: number) {
   return n.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
@@ -26,9 +29,7 @@ function json(body: unknown, status = 200) {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  if (req.headers.get('Authorization') !== `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`) return json({ error: 'No autorizado' }, 401);
 
   try {
     const { orderId } = await req.json();
@@ -49,7 +50,7 @@ Deno.serve(async (req) => {
     const itemsHtml = order.order_items.map((i: any) => `
       <tr>
         <td style="padding:8px 0;border-bottom:1px solid #E3DCCE;">
-          ${i.products ? i.products.name : 'Producto'}${i.variant ? ` <span style="color:#8199a3;">(${i.variant})</span>` : ''} × ${i.qty}
+          ${esc(i.products ? i.products.name : 'Producto')}${i.variant ? ` <span style="color:#8199a3;">(${esc(i.variant)})</span>` : ''} × ${i.qty}
         </td>
         <td style="padding:8px 0;border-bottom:1px solid #E3DCCE;text-align:right;">${formatPrice(i.unit_price * i.qty)}</td>
       </tr>`).join('');
@@ -59,7 +60,6 @@ Deno.serve(async (req) => {
     if (order.payment_method === 'transferencia') {
       const { data: setting } = await supabase.from('site_settings').select('value').eq('key', 'transferencia').maybeSingle();
       const bank = (setting && setting.value) || {};
-      const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
       const line = (label: string, value: string) => value ? `<div><span style="color:#8199a3;">${label}:</span> <strong>${esc(value)}</strong></div>` : '';
       bankHtml = (bank.cbu || bank.alias)
         ? `<div style="background:#F6F1E7;border-radius:10px;padding:14px 18px;margin:18px 0;line-height:1.7;">
@@ -77,12 +77,12 @@ Deno.serve(async (req) => {
 
     const html = `
       <div style="font-family:Georgia,'Georgia Pro',serif;color:#1D3A47;max-width:560px;margin:0 auto;padding:24px;">
-        <h2 style="color:#1D3A47;margin-bottom:4px;">¡Gracias por tu compra, ${order.nombre}!</h2>
+        <h2 style="color:#1D3A47;margin-bottom:4px;">¡Gracias por tu compra, ${esc(order.nombre)}!</h2>
         <p style="color:#3C5763;">Recibimos tu pedido <strong>#${order.id}</strong>.</p>
         <table style="width:100%;border-collapse:collapse;margin:20px 0;">
           ${itemsHtml}
           <tr>
-            <td style="padding:8px 0;">${order.shipping_zone || 'Envío'}</td>
+            <td style="padding:8px 0;">${esc(order.shipping_zone || 'Envío')}</td>
             <td style="padding:8px 0;text-align:right;">${formatPrice(order.shipping_cost)}</td>
           </tr>
           <tr>
@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
         ${bankHtml}
         <p style="color:#3C5763;">
           <strong>Envío a:</strong><br>
-          ${order.direccion}${order.depto ? ', ' + order.depto : ''}, ${order.localidad}, ${order.provincia}
+          ${esc([order.direccion, order.depto, order.localidad, order.provincia].filter(Boolean).join(', '))}
         </p>
         <p style="margin-top:28px;color:#8199a3;font-size:0.85rem;">Lad Flooring — Pisos de Madera</p>
       </div>`;
@@ -117,12 +117,12 @@ Deno.serve(async (req) => {
     if (!resendRes.ok) {
       const err = await resendRes.json().catch(() => ({}));
       console.error('Error enviando email con Resend:', err);
-      return json({ error: 'Error enviando el email', detail: err }, 500);
+      return json({ error: 'Error enviando el email' }, 500);
     }
 
     return json({ ok: true });
   } catch (err) {
     console.error(err);
-    return json({ error: err.message }, 500);
+    return json({ error: 'Error enviando el email' }, 500);
   }
 });

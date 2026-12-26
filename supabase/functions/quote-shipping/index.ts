@@ -19,10 +19,12 @@
 //
 // El código postal de origen sale de site_settings 'envios'.origen_cp (1118, la sede de Lad).
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.121.0';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const QUOTES_PER_HOUR = 120;  // cotizaciones por cuenta
 
 const CORREO_API_USER = Deno.env.get('CORREO_API_USER') || '';
 const CORREO_API_PASSWORD = Deno.env.get('CORREO_API_PASSWORD') || '';
@@ -37,10 +39,20 @@ const ANDREANI_CONTRATO = Deno.env.get('ANDREANI_CONTRATO') || '';
 const ANDREANI_SUCURSAL = Deno.env.get('ANDREANI_SUCURSAL') || '';
 const ANDREANI_BASE = 'https://apis.andreani.com';
 
+// Solo la web de Lad Flooring puede usar esta función desde un navegador (y la copia local, para probar)
+const ALLOWED_ORIGINS = ['https://ladflooring.com', 'https://www.ladflooring.com', 'http://localhost:5500', 'http://127.0.0.1:5500'];
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Vary': 'Origin',
 };
+function siteOrigin(req: Request) {
+  const origin = req.headers.get('origin') ?? '';
+  return ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+}
+function withCors(req: Request, res: Response) {
+  res.headers.set('Access-Control-Allow-Origin', siteOrigin(req));
+  return res;
+}
 
 /* Tarifa fija por zona: se usa si no se pudo cotizar en vivo.
    Los precios se editan en el admin (site_settings 'envios'.zonas); estos son los de respaldo. */
@@ -205,13 +217,27 @@ async function andreaniQuote(destCp: string, dims: Dim[], declaredValue: number,
   };
 }
 
-Deno.serve(async (req) => {
+async function handle(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
 
   try {
+    // Cotiza para nuestras propias funciones (create-order, create-mp-preference) o para alguien con la sesión
+    // iniciada (checkout y admin). Así nadie de afuera puede gastar consultas con la cuenta de Correo.
+    const authHeader = req.headers.get('Authorization') ?? '';
+    if (authHeader !== `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`) {
+      const authed = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { headers: { Authorization: authHeader } } });
+      const { data: userData, error: userError } = await authed.auth.getUser();
+      if (userError || !userData.user) return json({ error: 'No autenticado' }, 401);
+      const { data: allowed, error: limitError } = await createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+        .rpc('lad_rate_limit', { p_bucket: 'cotizar-envio', p_key: userData.user.id, p_max: QUOTES_PER_HOUR, p_seconds: 3600 });
+      if (limitError) console.error('No se pudo controlar el límite de cotizaciones:', limitError.message);
+      if (allowed === false) return json({ error: 'Demasiadas consultas seguidas. Esperá un rato.' }, 429);
+    }
+
     const { items, postalCode, provincia } = await req.json();
+    if (Array.isArray(items) && items.length > 30) return json({ error: 'Demasiados productos' }, 400);
 
     const zoneKey = PROVINCE_ZONES[provincia];
     if (!zoneKey) return json({ error: 'Provincia de envío inválida' }, 400);
@@ -278,6 +304,8 @@ Deno.serve(async (req) => {
     return json(fixed);
   } catch (err) {
     console.error(err);
-    return json({ error: err.message }, 500);
+    return json({ error: 'No pudimos calcular el envío' }, 500);
   }
-});
+}
+
+Deno.serve(async (req) => withCors(req, await handle(req)));
